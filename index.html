@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบลงเวลาและบริหารงานบุคคล | สพม.อุดรธานี</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <!-- Leaflet & Leaflet.draw (Fallback เมื่อไม่ได้ระบุ Google Maps API Key) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --blue-deep: #1e3a8a;
+      --blue-main: #3b82f6;
+      --blue-pastel: #eff6ff;
+    }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--blue-pastel);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.9) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.9) 1px, transparent 1px);
+      background-size: 30px 30px;
+      color: #1e293b;
+    }
+    /* 3D Soft UI Card */
+    .card-3d {
+      background: linear-gradient(145deg, #ffffff, #f8fbff);
+      border: 1px solid rgba(191, 219, 254, 0.7);
+      box-shadow: 10px 10px 24px rgba(30, 58, 138, 0.08), -8px -8px 20px rgba(255, 255, 255, 0.95);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-2px);
+      box-shadow: 14px 14px 28px rgba(30, 58, 138, 0.12), -8px -8px 20px rgba(255, 255, 255, 0.95);
+    }
+    .nav-active {
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      color: #fff !important;
+      box-shadow: 0 8px 18px rgba(30, 58, 138, 0.25);
+    }
+    #geoMap { height: 420px; width: 100%; border-radius: 1rem; z-index: 10; }
+
+    /* Print A4 Official Leave Form */
+    #printLeaveArea { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 18mm 20mm; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      #printLeaveArea {
+        display: block !important;
+        font-family: 'Sarabun', sans-serif;
+        color: #000;
+        font-size: 15pt;
+        line-height: 1.6;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="no-print min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md card-3d rounded-3xl p-8 text-center space-y-6">
+      <div class="w-24 h-24 mx-auto" id="loginLogo"></div>
+      <div>
+        <h1 class="text-xl font-bold text-blue-900">ระบบลงเวลาและบริหารงานบุคคล</h1>
+        <p class="text-sm text-blue-600 mt-1">สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-bold text-blue-900 mb-1.5">อีเมลบุคลากรที่ลงทะเบียนในระบบ</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-blue-400"></i>
+            <input id="loginEmail" type="email" required placeholder="name@spmu.go.th"
+              class="w-full pl-10 pr-4 py-3 rounded-2xl border border-blue-200 bg-white focus:ring-2 focus:ring-blue-400 outline-none text-sm" />
+          </div>
+        </div>
+        <button type="submit" id="btnLogin"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-900 to-blue-500 text-white font-bold shadow-lg hover:opacity-95 transition">
+          <i class="fa-solid fa-right-to-bracket mr-2"></i>เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-blue-100 space-y-2">
+        <a href="scan.html"
+          class="w-full py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-face-smile text-lg"></i>
+          <span>เปิดหน้าสแกนใบหน้า / QR Code (ไม่ต้อง Login)</span>
+        </a>
+        <p class="text-[11px] text-slate-500">พัฒนาระบบโดยกลุ่ม DLICT สพม.อุดรธานี</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="no-print hidden min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white/90 backdrop-blur border-b border-blue-100 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden w-9 h-9 rounded-xl bg-blue-50 text-blue-900 flex items-center justify-center">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div id="navLogo" class="w-10 h-10 shrink-0"></div>
+          <div>
+            <p class="text-sm sm:text-base font-bold text-blue-900 leading-tight">ระบบลงเวลาและงานบุคคล</p>
+            <p class="text-[11px] text-blue-600">สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="scan.html" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold">
+            <i class="fa-solid fa-camera"></i><span>หน้าสแกน</span>
+          </a>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button onclick="toggleNotif()" class="w-9 h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 flex items-center justify-center relative">
+              <i class="fa-solid fa-bell"></i>
+              <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-blue-100 p-3 z-50">
+              <p class="text-xs font-bold text-blue-900 pb-2 border-b border-blue-50">การแจ้งเตือน</p>
+              <div id="notifContent" class="py-2 text-xs text-slate-600">ไม่มีรายการรอดำเนินการ</div>
+            </div>
+          </div>
+
+          <!-- Profile -->
+          <div class="flex items-center gap-2 pl-2 border-l border-blue-100">
+            <div class="text-right hidden md:block">
+              <p id="navUserName" class="text-xs font-bold text-blue-900 leading-tight"></p>
+              <p id="navUserRole" class="text-[10px] text-blue-500 uppercase"></p>
+            </div>
+            <button onclick="logout()" title="ออกจากระบบ" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 flex gap-4">
+
+      <!-- Sidebar -->
+      <aside id="sidebar" class="hidden lg:flex flex-col w-60 shrink-0 gap-1.5">
+        <div class="card-3d rounded-3xl p-3 space-y-1 sticky top-20">
+          <button onclick="showView('dashboard')" data-view="dashboard" class="nav-btn nav-active w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-blue-900 hover:bg-blue-50 transition">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i><span>แดชบอร์ด</span>
+          </button>
+          <button onclick="showView('leaves')" data-view="leaves" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-blue-900 hover:bg-blue-50 transition">
+            <i class="fa-solid fa-calendar-check w-5 text-center"></i><span>ระบบลา</span>
+          </button>
+          <button onclick="showView('trips')" data-view="trips" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-blue-900 hover:bg-blue-50 transition">
+            <i class="fa-solid fa-briefcase w-5 text-center"></i><span>ไปราชการ</span>
+          </button>
+          <button onclick="showView('reports')" data-view="reports" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-blue-900 hover:bg-blue-50 transition">
+            <i class="fa-solid fa-file-excel w-5 text-center"></i><span>รายงานสรุป</span>
+          </button>
+          <button onclick="showView('users')" data-view="users" class="nav-btn admin-only hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-blue-900 hover:bg-blue-50 transition">
+            <i class="fa-solid fa-users-gear w-5 text-center"></i><span>จัดการบุคลากร</span>
+          </button>
+          <button onclick="showView('settings')" data-view="settings" class="nav-btn admin-only hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-blue-900 hover:bg-blue-50 transition">
+            <i class="fa-solid fa-map-location-dot w-5 text-center"></i><span>ตั้งค่า &amp; แผนที่ GPS</span>
+          </button>
+          <hr class="my-2 border-blue-100" />
+          <a href="scan.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition">
+            <i class="fa-solid fa-face-viewfinder w-5 text-center"></i><span>สแกนใบหน้า / QR</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Views -->
+      <main class="flex-1 min-w-0 space-y-4">
+
+        <!-- ===== VIEW: DASHBOARD ===== -->
+        <section id="view-dashboard" class="view-panel space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-blue-900">ภาพรวมการลงเวลาวันนี้</h2>
+              <p id="dashDateLabel" class="text-xs text-blue-600">-</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="dashGpsBadge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-crosshairs"></i><span>กำลังตรวจสอบ GPS...</span>
+              </div>
+              <button onclick="quickGpsCheckin('เข้า')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+                <i class="fa-solid fa-right-to-bracket mr-1"></i>ลงเวลาเข้า (GPS)
+              </button>
+              <button onclick="quickGpsCheckin('ออก')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i>ลงเวลาออก (GPS)
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="card-3d rounded-3xl p-4">
+              <p class="text-xs text-slate-500 font-semibold">มาปกติ</p>
+              <div class="flex items-end justify-between mt-1">
+                <span id="kpiNormal" class="text-3xl font-bold text-emerald-600">0</span>
+                <span class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-user-check"></i></span>
+              </div>
+            </div>
+            <div class="card-3d rounded-3xl p-4">
+              <p class="text-xs text-slate-500 font-semibold">มาสาย</p>
+              <div class="flex items-end justify-between mt-1">
+                <span id="kpiLate" class="text-3xl font-bold text-amber-500">0</span>
+                <span class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+              </div>
+            </div>
+            <div class="card-3d rounded-3xl p-4">
+              <p class="text-xs text-slate-500 font-semibold">ลา</p>
+              <div class="flex items-end justify-between mt-1">
+                <span id="kpiLeave" class="text-3xl font-bold text-blue-600">0</span>
+                <span class="w-9 h-9 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-envelope-open-text"></i></span>
+              </div>
+            </div>
+            <div class="card-3d rounded-3xl p-4">
+              <p class="text-xs text-slate-500 font-semibold">ไปราชการ</p>
+              <div class="flex items-end justify-between mt-1">
+                <span id="kpiTrip" class="text-3xl font-bold text-purple-600">0</span>
+                <span class="w-9 h-9 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-car-side"></i></span>
+              </div>
+            </div>
+            <div class="card-3d rounded-3xl p-4 col-span-2 lg:col-span-1">
+              <p class="text-xs text-slate-500 font-semibold">ขาด / ยังไม่ลง</p>
+              <div class="flex items-end justify-between mt-1">
+                <span id="kpiAbsent" class="text-3xl font-bold text-rose-500">0</span>
+                <span class="w-9 h-9 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-user-xmark"></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-3d rounded-3xl p-5 flex flex-col">
+              <h3 class="text-sm font-bold text-blue-900 mb-3">สัดส่วนการมาปฏิบัติงานวันนี้</h3>
+              <div class="relative flex-1 min-h-[220px]">
+                <canvas id="doughnutChart"></canvas>
+              </div>
+            </div>
+            <div class="card-3d rounded-3xl p-5 lg:col-span-2 flex flex-col">
+              <h3 class="text-sm font-bold text-blue-900 mb-3">สถิติการลงเวลาย้อนหลัง 7 วัน</h3>
+              <div class="relative flex-1 min-h-[220px]">
+                <canvas id="barChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent logs -->
+          <div class="card-3d rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-blue-900">รายการลงเวลาล่าสุดวันนี้</h3>
+              <button onclick="loadDashboard()" class="text-xs text-blue-600 font-semibold hover:underline"><i class="fa-solid fa-rotate mr-1"></i>รีเฟรช</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="text-xs text-blue-900 bg-blue-50/80">
+                  <tr>
+                    <th class="text-left px-3 py-2 rounded-l-xl">รหัส</th>
+                    <th class="text-left px-3 py-2">ชื่อ-สกุล</th>
+                    <th class="text-center px-3 py-2">ประเภท</th>
+                    <th class="text-center px-3 py-2">เวลา</th>
+                    <th class="text-center px-3 py-2">ช่องทาง</th>
+                    <th class="text-center px-3 py-2 rounded-r-xl">สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="recentLogsBody" class="divide-y divide-blue-50"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: LEAVES ===== -->
+        <section id="view-leaves" class="view-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-blue-900">ระบบลาออนไลน์</h2>
+            <span id="fiscalYearBadge" class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold"></span>
+          </div>
+
+          <!-- Balance Cards -->
+          <div id="leaveBalanceGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+          <!-- Leave Form -->
+          <div class="card-3d rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-blue-900 mb-3"><i class="fa-solid fa-file-circle-plus mr-1.5 text-blue-500"></i>ยื่นคำขอลา</h3>
+            <form onsubmit="submitLeaveForm(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-blue-900">ประเภทการลา</label>
+                <select id="lvType" required class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white">
+                  <option value="ลาป่วย">ลาป่วย</option>
+                  <option value="ลากิจส่วนตัว">ลากิจส่วนตัว</option>
+                  <option value="ลาพักผ่อน">ลาพักผ่อน</option>
+                  <option value="ลาคลอดบุตร">ลาคลอดบุตร</option>
+                  <option value="ลาอุปสมบท">ลาอุปสมบท</option>
+                  <option value="ลาไปช่วยภริยาที่คลอดบุตร">ลาไปช่วยภริยาที่คลอดบุตร</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">ตั้งแต่วันที่</label>
+                <input id="lvStart" type="date" required class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">ถึงวันที่</label>
+                <input id="lvEnd" type="date" required class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">เหตุผลการลา</label>
+                <input id="lvReason" type="text" required placeholder="ระบุเหตุผล" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div class="md:col-span-2 lg:col-span-4 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow">
+                  <i class="fa-solid fa-paper-plane mr-1.5"></i>ส่งใบลา
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Leaves Table -->
+          <div class="card-3d rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-blue-900 mb-3">รายการใบลา</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="text-xs text-blue-900 bg-blue-50/80">
+                  <tr>
+                    <th class="text-left px-3 py-2 rounded-l-xl">เลขที่</th>
+                    <th class="text-left px-3 py-2">ผู้ลา</th>
+                    <th class="text-left px-3 py-2">ประเภท</th>
+                    <th class="text-center px-3 py-2">วันที่ลา</th>
+                    <th class="text-center px-3 py-2">วันทำการ</th>
+                    <th class="text-center px-3 py-2">สถานะ</th>
+                    <th class="text-center px-3 py-2 rounded-r-xl">ดำเนินการ</th>
+                  </tr>
+                </thead>
+                <tbody id="leavesTableBody" class="divide-y divide-blue-50"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: OFFICIAL TRIPS ===== -->
+        <section id="view-trips" class="view-panel hidden space-y-4">
+          <h2 class="text-xl font-bold text-blue-900">ระบบบันทึกการไปราชการ</h2>
+          <div class="card-3d rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-blue-900 mb-3">เพิ่มรายการไปราชการ</h3>
+            <form onsubmit="submitTripForm(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-blue-900">บุคลากร</label>
+                <select id="trEmp" required class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">เรื่อง / โครงการ</label>
+                <input id="trTitle" required type="text" placeholder="เข้าร่วมประชุม..." class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">สถานที่</label>
+                <input id="trLocation" required type="text" placeholder="โรงแรม / โรงเรียน..." class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">วันที่เริ่ม</label>
+                <input id="trStart" required type="date" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">วันที่สิ้นสุด</label>
+                <input id="trEnd" required type="date" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">เลขที่หนังสือคำสั่ง</label>
+                <input id="trDocNo" type="text" placeholder="ศธ 04328/..." class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div class="md:col-span-2 lg:col-span-3 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow">
+                  <i class="fa-solid fa-plus mr-1.5"></i>บันทึกการไปราชการ
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="card-3d rounded-3xl p-5 overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="text-xs text-blue-900 bg-blue-50/80">
+                <tr>
+                  <th class="text-left px-3 py-2 rounded-l-xl">ผู้ไปราชการ</th>
+                  <th class="text-left px-3 py-2">เรื่อง / สถานที่</th>
+                  <th class="text-center px-3 py-2">ช่วงวันที่</th>
+                  <th class="text-center px-3 py-2">เลขที่หนังสือ</th>
+                  <th class="text-center px-3 py-2 rounded-r-xl">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="tripsTableBody" class="divide-y divide-blue-50"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: REPORTS ===== -->
+        <section id="view-reports" class="view-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-bold text-blue-900">รายงานสรุปการลงเวลา</h2>
+            <button onclick="exportReportExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+              <i class="fa-solid fa-file-excel mr-1.5"></i>ส่งออก Excel (.xlsx)
+            </button>
+          </div>
+          <div class="card-3d rounded-3xl p-4 flex flex-wrap items-end gap-3">
+            <div>
+              <label class="text-xs font-semibold text-blue-900">รูปแบบรายงาน</label>
+              <select id="repMode" onchange="toggleReportPicker()" class="block mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white">
+                <option value="daily">รายวัน</option>
+                <option value="monthly">รายเดือน</option>
+                <option value="yearly">รายปี</option>
+              </select>
+            </div>
+            <div id="repDailyWrap">
+              <label class="text-xs font-semibold text-blue-900">เลือกวันที่</label>
+              <input id="repDate" type="date" class="block mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+            </div>
+            <div id="repMonthWrap" class="hidden">
+              <label class="text-xs font-semibold text-blue-900">เลือกเดือน</label>
+              <input id="repMonth" type="month" class="block mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+            </div>
+            <div id="repYearWrap" class="hidden">
+              <label class="text-xs font-semibold text-blue-900">ปี ค.ศ.</label>
+              <input id="repYear" type="number" min="2024" max="2035" class="block mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm w-28 bg-white" />
+            </div>
+            <button onclick="loadReport()" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-sm font-bold shadow">
+              <i class="fa-solid fa-magnifying-glass mr-1.5"></i>แสดงรายงาน
+            </button>
+            <span id="repMeta" class="text-xs text-blue-700 font-semibold ml-auto"></span>
+          </div>
+          <div class="card-3d rounded-3xl p-5 overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead id="repThead" class="text-xs text-blue-900 bg-blue-50/80"></thead>
+              <tbody id="repTbody" class="divide-y divide-blue-50"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: USERS (ADMIN) ===== -->
+        <section id="view-users" class="view-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold text-blue-900">จัดการบุคลากรและสิทธิ์</h2>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-import"></i><span>นำเข้า Excel/CSV (spm_userdata)</span>
+                <input type="file" accept=".xlsx,.xls,.csv" onchange="handleImportExcel(event)" class="hidden" />
+              </label>
+              <button onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold shadow">
+                <i class="fa-solid fa-user-plus mr-1.5"></i>เพิ่มบุคลากร
+              </button>
+            </div>
+          </div>
+
+          <div class="card-3d rounded-3xl p-4 space-y-3">
+            <input id="userSearch" oninput="renderUsersTable()" type="text" placeholder="ค้นหาด้วยรหัส ชื่อ-สกุล หรืออีเมล..."
+              class="w-full sm:w-80 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="text-xs text-blue-900 bg-blue-50/80">
+                  <tr>
+                    <th class="text-left px-3 py-2 rounded-l-xl">รหัส</th>
+                    <th class="text-left px-3 py-2">ชื่อ-สกุล / ตำแหน่ง</th>
+                    <th class="text-left px-3 py-2">อีเมล</th>
+                    <th class="text-center px-3 py-2">สิทธิ์</th>
+                    <th class="text-center px-3 py-2">Face AI</th>
+                    <th class="text-center px-3 py-2 rounded-r-xl">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-blue-50"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: SETTINGS & GEOFENCING MAP (ADMIN) ===== -->
+        <section id="view-settings" class="view-panel hidden space-y-4">
+          <h2 class="text-xl font-bold text-blue-900">ตั้งค่าระบบและกำหนดขอบเขต GPS</h2>
+
+          <!-- Work Time & QR -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-3d rounded-3xl p-5 lg:col-span-2 space-y-3">
+              <h3 class="text-sm font-bold text-blue-900"><i class="fa-solid fa-clock mr-1.5 text-blue-500"></i>เวลาทำงาน &amp; ความปลอดภัย QR</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-semibold text-blue-900">เวลาเริ่มงาน (มาสายหลังเวลานี้)</label>
+                  <input id="setWorkStart" type="time" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-blue-900">เวลาเลิกงาน</label>
+                  <input id="setWorkEnd" type="time" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-semibold text-blue-900">QR Secret Token</label>
+                  <div class="flex gap-2 mt-1">
+                    <input id="setQrToken" type="text" class="flex-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white font-mono" />
+                    <button onclick="regenQrToken()" type="button" class="px-3 py-2 rounded-xl bg-blue-100 text-blue-900 text-xs font-bold hover:bg-blue-200">สุ่มใหม่</button>
+                  </div>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-semibold text-blue-900">Office Wi-Fi IPs (คั่นด้วยจุลภาค, ตัวเลือกเสริม)</label>
+                  <input id="setWifiIps" type="text" placeholder="เช่น 203.150.x.x" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card-3d rounded-3xl p-5 flex flex-col items-center justify-center text-center space-y-2">
+              <p class="text-xs font-bold text-blue-900">QR Code จุดลงเวลา สพม.อุดรธานี</p>
+              <div id="qrPreview" class="p-3 bg-white rounded-2xl border border-blue-100 shadow-sm"></div>
+              <button onclick="printQrPoster()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold">
+                <i class="fa-solid fa-print mr-1"></i>พิมพ์โปสเตอร์ QR
+              </button>
+            </div>
+          </div>
+
+          <!-- Geofencing Dual-Mode Map Configurator -->
+          <div class="card-3d rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-blue-900"><i class="fa-solid fa-draw-polygon mr-1.5 text-blue-500"></i>กำหนดพื้นที่ลงเวลา GPS (Geofencing)</h3>
+                <p id="mapEngineBadge" class="text-[11px] text-slate-500 mt-0.5">กำลังโหลดแผนที่...</p>
+              </div>
+              <div class="flex bg-blue-50 p-1 rounded-xl gap-1">
+                <button id="btnModePolygon" onclick="setGpsMode('polygon')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">วาดพื้นที่เอง (Polygon)</button>
+                <button id="btnModeRadius" onclick="setGpsMode('radius')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">ระบุพิกัด &amp; รัศมี</button>
+              </div>
+            </div>
+
+            <!-- Controls for Manual Lat/Lng + Radius -->
+            <div id="manualGeoPanel" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-blue-50/50 p-3 rounded-2xl">
+              <div>
+                <label class="text-xs font-semibold text-blue-900">Latitude</label>
+                <input id="setLat" type="number" step="0.000001" oninput="syncManualCircle()" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">Longitude</label>
+                <input id="setLng" type="number" step="0.000001" oninput="syncManualCircle()" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-blue-900">รัศมี (เมตร)</label>
+                <input id="setRadius" type="number" min="10" max="5000" oninput="syncManualCircle()" class="w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div class="flex items-end">
+                <button type="button" onclick="useMyCurrentLocation()" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
+                  <i class="fa-solid fa-location-crosshairs mr-1"></i>ดึงพิกัดปัจจุบันของฉัน
+                </button>
+              </div>
+            </div>
+
+            <!-- Controls for Polygon Mode -->
+            <div id="polygonGeoPanel" class="hidden space-y-2 bg-blue-50/50 p-3 rounded-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs text-blue-900">
+                  <i class="fa-solid fa-circle-info mr-1 text-blue-600"></i>ใช้เครื่องมือวาดรูปหลายเหลี่ยมบนแผนที่เพื่อคลิกครอบพื้นที่ สพม.อุดรธานี (แก้ไขจุดหรือลบวาดใหม่ได้)
+                </p>
+                <div class="flex gap-2">
+                  <button type="button" onclick="useMyCurrentLocation()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">ไปยังตำแหน่งฉัน</button>
+                  <button type="button" onclick="clearPolygonShape()" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">ล้าง Polygon</button>
+                </div>
+              </div>
+              <textarea id="setPolygonJson" readonly rows="2" class="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-[11px] font-mono text-slate-600"></textarea>
+            </div>
+
+            <!-- Map Canvas -->
+            <div id="geoMap"></div>
+
+            <div class="flex justify-end pt-2">
+              <button onclick="saveAllSettings()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-900 to-blue-600 text-white text-sm font-bold shadow-lg hover:opacity-95">
+                <i class="fa-solid fa-floppy-disk mr-2"></i>บันทึกการตั้งค่าทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <!-- Holidays Manager -->
+          <div class="card-3d rounded-3xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-blue-900"><i class="fa-solid fa-calendar-day mr-1.5 text-blue-500"></i>จัดการวันหยุดราชการ (ไม่นับเป็นวันขาด)</h3>
+            <form onsubmit="addHoliday(event)" class="flex flex-wrap gap-2 items-end">
+              <div>
+                <label class="text-xs font-semibold text-blue-900">วันที่</label>
+                <input id="holDate" required type="date" class="block mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div class="flex-1 min-w-[200px]">
+                <label class="text-xs font-semibold text-blue-900">ชื่อวันหยุด</label>
+                <input id="holName" required type="text" placeholder="เช่น วันปิยมหาราช" class="block w-full mt-1 rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-sm font-bold">เพิ่มวันหยุด</button>
+            </form>
+            <div id="holidaysList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="py-4 text-center text-xs text-blue-900/70 border-t border-blue-100/70 bg-white/50">
+      พัฒนาระบบโดยกลุ่ม DLICT สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี
+    </footer>
+  </div>
+
+  <!-- ==================== A4 PRINT LEAVE FORM ==================== -->
+  <div id="printLeaveArea"></div>
+
+  <script>
+    const app = {
+      user: null,
+      users: [],
+      leaves: [],
+      trips: [],
+      settings: null,
+      holidays: [],
+      lastReport: null,
+      gps: { lat: null, lng: null, status: null },
+      charts: { doughnut: null, bar: null },
+      mapEngine: null, // 'google' | 'leaflet'
+      leaflet: { map: null, drawnItems: null, marker: null, circle: null, polygonLayer: null },
+      gmap: { map: null, drawingManager: null, marker: null, circle: null, polygon: null },
+      polygonCoords: [], // [[lat, lng], ...]
+      gpsMode: 'radius'
+    };
+
+    /* ==================== INIT & AUTH ==================== */
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function applyBrandLogos() {
+      const html = window.APP_CONFIG.LOGO_URL
+        ? `<img src="${window.APP_CONFIG.LOGO_URL}" class="w-full h-full object-contain" />`
+        : window.SPMU_LOGO_SVG;
+      document.getElementById('loginLogo').innerHTML = html;
+      document.getElementById('navLogo').innerHTML = html;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i>กำลังตรวจสอบ...';
+      try {
+        const res = await window.apiPost('login', { email });
+        if (!res.success) {
+          Swal.fire('เข้าสู่ระบบไม่สำเร็จ', res.message, 'error');
+          return;
+        }
+        app.user = res.user;
+        localStorage.setItem('spmu_session_user', JSON.stringify(res.user));
+        enterApp(res.pendingLeaves || 0);
+      } catch (err) {
+        Swal.fire('เชื่อมต่อไม่ได้', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-2"></i>เข้าสู่ระบบ';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('spmu_session_user');
+      app.user = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    async function enterApp(pendingLeaves = 0) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('navUserName').textContent = app.user.name;
+      document.getElementById('navUserRole').textContent = app.user.role;
+
+      const isAdmin = app.user.role === 'admin';
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+
+      updateNotifBadge(pendingLeaves);
+      document.getElementById('repDate').value = todayISO();
+      document.getElementById('repMonth').value = todayISO().slice(0, 7);
+      document.getElementById('repYear').value = todayISO().slice(0, 4);
+      document.getElementById('lvStart').value = todayISO();
+      document.getElementById('lvEnd').value = todayISO();
+      document.getElementById('trStart').value = todayISO();
+      document.getElementById('trEnd').value = todayISO();
+
+      startGpsWatch();
+      const cfg = await window.apiGet('getPublicConfig');
+      if (cfg.success) {
+        app.settings = cfg.settings;
+        refreshGpsBadge();
+      }
+      await loadUsersData();
+      showView('dashboard');
+    }
+
+    function updateNotifBadge(count) {
+      const b = document.getElementById('notifBadge');
+      const c = document.getElementById('notifContent');
+      if (count > 0) {
+        b.textContent = count;
+        b.classList.remove('hidden');
+        c.innerHTML = `<button onclick="showView('leaves');toggleNotif()" class="w-full text-left p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold">มีใบลารอดำเนินการ ${count} รายการ (คลิกดู)</button>`;
+      } else {
+        b.classList.add('hidden');
+        c.textContent = 'ไม่มีรายการรอดำเนินการ';
+      }
+    }
+
+    function toggleNotif() {
+      document.getElementById('notifDropdown').classList.toggle('hidden');
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('hidden');
+      sb.classList.toggle('fixed');
+      sb.classList.toggle('left-3');
+      sb.classList.toggle('top-16');
+      sb.classList.toggle('z-40');
+    }
+
+    function showView(viewName) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('nav-active', btn.dataset.view === viewName);
+      });
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('hidden');
+        document.getElementById('sidebar').classList.remove('fixed');
+      }
+
+      if (viewName === 'dashboard') loadDashboard();
+      if (viewName === 'leaves') loadLeavesView();
+      if (viewName === 'trips') loadTripsView();
+      if (viewName === 'reports') loadReport();
+      if (viewName === 'users') loadUsersData().then(renderUsersTable);
+      if (viewName === 'settings') loadSettingsView();
+    }
+
+    /* ==================== GPS & QUICK CHECK-IN ==================== */
+
+    function startGpsWatch() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.watchPosition(
+        pos => {
+          app.gps.lat = pos.coords.latitude;
+          app.gps.lng = pos.coords.longitude;
+          refreshGpsBadge();
+        },
+        () => {
+          const el = document.getElementById('dashGpsBadge');
+          el.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 flex items-center gap-1.5';
+          el.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>ไม่สามารถดึง GPS ได้</span>';
+        },
+        { enableHighAccuracy: true, maximumAge: 5000 }
+      );
+    }
+
+    function refreshGpsBadge() {
+      if (!app.settings || app.gps.lat === null) return;
+      app.gps.status = window.checkGeofenceLocal(app.gps.lat, app.gps.lng, app.settings);
+      const el = document.getElementById('dashGpsBadge');
+      if (app.gps.status.inside) {
+        el.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5';
+        el.innerHTML = `<i class="fa-solid fa-location-dot"></i><span>${app.gps.status.label}</span>`;
+      } else {
+        el.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 flex items-center gap-1.5';
+        el.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${app.gps.status.label}</span>`;
+      }
+    }
+
+    async function quickGpsCheckin(type) {
+      if (app.gps.lat === null) {
+        Swal.fire('ไม่พบตำแหน่ง GPS', 'กรุณาเปิดสิทธิ์ตำแหน่งที่ตั้ง (Location) ในเบราว์เซอร์', 'warning');
+        return;
+      }
+      Swal.fire({ title: `กำลังบันทึกเวลา${type}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await window.apiPost('recordAttendance', {
+          emp_code: app.user.code,
+          type,
+          method: 'GPS',
+          lat: app.gps.lat,
+          lng: app.gps.lng,
+          note: 'ลงเวลาผ่านหน้า Dashboard'
+        });
+        if (res.success) {
+          Swal.fire('สำเร็จ', res.message, 'success');
+          loadDashboard();
+        } else {
+          Swal.fire('อยู่นอกพื้นที่ / ไม่สำเร็จ', res.message, 'error');
+        }
+      } catch (err) {
+        Swal.fire('ผิดพลาด', err.message, 'error');
+      }
+    }
+
+    /* ==================== DASHBOARD & CHART.JS ==================== */
+
+    async function loadDashboard() {
+      try {
+        const res = await window.apiGet('getDashboardStats', { date: todayISO() });
+        if (!res.success) return;
+        const s = res.summary;
+        document.getElementById('dashDateLabel').textContent =
+          `วันที่ ${window.formatThaiDateFull(res.date)}${res.isHoliday ? ` (${res.holidayName})` : ''}`;
+
+        document.getElementById('kpiNormal').textContent = s.normal;
+        document.getElementById('kpiLate').textContent = s.late;
+        document.getElementById('kpiLeave').textContent = s.leave;
+        document.getElementById('kpiTrip').textContent = s.trip;
+        document.getElementById('kpiAbsent').textContent = s.absent;
+
+        if (app.user.role === 'checker') updateNotifBadge(res.pendingChecker);
+        else if (app.user.role === 'director') updateNotifBadge(res.pendingDirector);
+        else if (app.user.role === 'admin') updateNotifBadge(res.pendingChecker + res.pendingDirector);
+
+        // Doughnut Chart
+        const dCtx = document.getElementById('doughnutChart').getContext('2d');
+        if (app.charts.doughnut) app.charts.doughnut.destroy();
+        app.charts.doughnut = new Chart(dCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['ปกติ', 'มาสาย', 'ลา', 'ไปราชการ', 'ขาด/ยังไม่ลง'],
+            datasets: [{
+              data: [s.normal, s.late, s.leave, s.trip, s.absent],
+              backgroundColor: ['#10b981', '#f59e0b', '#3b82f6', '#8b5cf6', '#f43f5e'],
+              borderWidth: 2, borderColor: '#ffffff'
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } } }
+        });
+
+        // Bar Chart
+        const bCtx = document.getElementById('barChart').getContext('2d');
+        if (app.charts.bar) app.charts.bar.destroy();
+        app.charts.bar = new Chart(bCtx, {
+          type: 'bar',
+          data: {
+            labels: res.trend.labels,
+            datasets: [
+              { label: 'ปกติ', data: res.trend.present, backgroundColor: '#3b82f6', borderRadius: 6 },
+              { label: 'มาสาย', data: res.trend.late, backgroundColor: '#f59e0b', borderRadius: 6 },
+              { label: 'ลา', data: res.trend.leave, backgroundColor: '#93c5fd', borderRadius: 6 },
+              { label: 'ไปราชการ', data: res.trend.trip, backgroundColor: '#8b5cf6', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+            plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } }
+          }
+        });
+
+        // Recent table
+        const tbody = document.getElementById('recentLogsBody');
+        tbody.innerHTML = res.recentLogs.length
+          ? res.recentLogs.map(r => `
+            <tr class="hover:bg-blue-50/40">
+              <td class="px-3 py-2 font-mono text-xs">${r.emp_code}</td>
+              <td class="px-3 py-2 font-semibold">${r.name}</td>
+              <td class="px-3 py-2 text-center">${badgeType(r.type)}</td>
+              <td class="px-3 py-2 text-center font-mono text-xs">${String(r.time).slice(0, 5)}</td>
+              <td class="px-3 py-2 text-center text-xs"><span class="px-2 py-0.5 rounded bg-slate-100">${r.method}</span></td>
+              <td class="px-3 py-2 text-center">${badgeStatus(r.status)}</td>
+            </tr>`).join('')
+          : `<tr><td colspan="6" class="text-center py-6 text-slate-400 text-xs">ยังไม่มีรายการลงเวลาวันนี้</td></tr>`;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function badgeType(t) {
+      return t === 'เข้า'
+        ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">เข้า</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">ออก</span>';
+    }
+
+    function badgeStatus(st) {
+      const map = {
+        'ปกติ': 'bg-emerald-100 text-emerald-700',
+        'มาสาย': 'bg-amber-100 text-amber-800',
+        'ลา': 'bg-blue-100 text-blue-700',
+        'ไปราชการ': 'bg-purple-100 text-purple-700',
+        'ขาด': 'bg-rose-100 text-rose-700',
+        'วันหยุด': 'bg-slate-100 text-slate-600'
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${map[st] || 'bg-slate-100 text-slate-600'}">${st}</span>`;
+    }
+
+    /* ==================== LEAVES & A4 PRINT ==================== */
+
+    async function loadLeavesView() {
+      const [balRes, lvRes] = await Promise.all([
+        window.apiGet('getLeaveBalance', { emp_code: app.user.code }),
+        window.apiGet('getLeaves', { role: app.user.role, emp_code: app.user.code })
+      ]);
+      if (balRes.success) {
+        document.getElementById('fiscalYearBadge').textContent = `ปีงบประมาณ พ.ศ. ${balRes.fiscal_year}`;
+        const grid = document.getElementById('leaveBalanceGrid');
+        grid.innerHTML = balRes.balances.slice(0, 3).map(b => `
+          <div class="card-3d rounded-3xl p-4">
+            <p class="text-xs text-slate-500 font-semibold">${b.leave_type}</p>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-2xl font-bold text-blue-900">คงเหลือ ${b.remaining_days} <span class="text-xs font-normal">วัน</span></span>
+              <span class="text-xs text-slate-500">ใช้ไป ${b.used_days}/${b.max_days}</span>
+            </div>
+            <div class="w-full h-1.5 bg-blue-100 rounded-full mt-2 overflow-hidden">
+              <div class="h-1.5 bg-blue-600 rounded-full" style="width:${b.max_days ? Math.min(100, (b.used_days / b.max_days) * 100) : 0}%"></div>
+            </div>
+          </div>`).join('');
+      }
+      if (lvRes.success) {
+        app.leaves = lvRes.leaves;
+        renderLeavesTable();
+      }
+    }
+
+    function renderLeavesTable() {
+      const tbody = document.getElementById('leavesTableBody');
+      const role = app.user.role;
+      tbody.innerHTML = app.leaves.length ? app.leaves.map(l => {
+        const stCls = l.status === 'อนุมัติ' ? 'bg-emerald-100 text-emerald-700'
+          : l.status === 'ไม่อนุญาต' ? 'bg-rose-100 text-rose-700'
+          : 'bg-amber-100 text-amber-800';
+        let btns = `<button onclick="printLeaveA4('${l.leave_id}')" title="พิมพ์ใบลา A4" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-900 hover:bg-blue-100 text-xs font-bold"><i class="fa-solid fa-print"></i></button>`;
+        if ((role === 'checker' || role === 'admin') && l.status === 'รอตรวจสอบ') {
+          btns += ` <button onclick="processLeave('${l.leave_id}','checker','approve')" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">รับรอง</button>
+                    <button onclick="processLeave('${l.leave_id}','checker','reject')" class="px-2 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold">ไม่ผ่าน</button>`;
+        }
+        if ((role === 'director' || role === 'admin') && l.status === 'รอผู้อำนวยการอนุมัติ') {
+          btns += ` <button onclick="processLeave('${l.leave_id}','director','approve')" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">อนุมัติ</button>
+                    <button onclick="processLeave('${l.leave_id}','director','reject')" class="px-2 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold">ไม่อนุมัติ</button>`;
+        }
+        return `
+          <tr class="hover:bg-blue-50/40">
+            <td class="px-3 py-2 font-mono text-xs">${l.leave_id}</td>
+            <td class="px-3 py-2 font-semibold">${l.name}</td>
+            <td class="px-3 py-2">${l.leave_type}</td>
+            <td class="px-3 py-2 text-center text-xs">${window.formatThaiDate(l.start_date)} - ${window.formatThaiDate(l.end_date)}</td>
+            <td class="px-3 py-2 text-center font-bold">${l.total_days}</td>
+            <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${stCls}">${l.status}</span></td>
+            <td class="px-3 py-2 text-center whitespace-nowrap space-x-1">${btns}</td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="7" class="text-center py-6 text-slate-400 text-xs">ไม่พบรายการใบลา</td></tr>`;
+    }
+
+    async function submitLeaveForm(e) {
+      e.preventDefault();
+      Swal.fire({ title: 'กำลังส่งใบลา...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await window.apiPost('submitLeave', {
+          emp_code: app.user.code,
+          leave_type: document.getElementById('lvType').value,
+          start_date: document.getElementById('lvStart').value,
+          end_date: document.getElementById('lvEnd').value,
+          reason: document.getElementById('lvReason').value
+        });
+        if (res.success) {
+          Swal.fire('สำเร็จ', res.message, 'success');
+          document.getElementById('lvReason').value = '';
+          loadLeavesView();
+        } else {
+          Swal.fire('ยื่นใบลาไม่สำเร็จ', res.message, 'error');
+        }
+      } catch (err) { Swal.fire('ผิดพลาด', err.message, 'error'); }
+    }
+
+    async function processLeave(leaveId, step, decision) {
+      const { value: note, isConfirmed } = await Swal.fire({
+        title: decision === 'approve' ? (step === 'checker' ? 'ยืนยันการรับรองใบลา' : 'ยืนยันการอนุมัติใบลา') : 'ระบุเหตุผลที่ไม่อนุญาต',
+        input: 'text',
+        inputPlaceholder: 'ความเห็นเพิ่มเติม (ถ้ามี)',
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก'
+      });
+      if (!isConfirmed) return;
+      const res = await window.apiPost('approveLeave', {
+        leave_id: leaveId, step, decision, actor_role: app.user.role, actor_email: app.user.email, note: note || ''
+      });
+      if (res.success) {
+        Swal.fire('สำเร็จ', res.message, 'success');
+        loadLeavesView();
+      } else {
+        Swal.fire('ผิดพลาด', res.message, 'error');
+      }
+    }
+
+    function printLeaveA4(leaveId) {
+      const l = app.leaves.find(x => x.leave_id === leaveId);
+      if (!l) return;
+      const usr = app.users.find(u => u.code === l.emp_code) || {};
+      const html = `
+        <div style="width:100%;">
+          <div style="text-align:center; font-weight:bold; font-size:18pt; margin-bottom:10px;">แบบใบ${l.leave_type}</div>
+          <div style="text-align:right; font-size:13pt; margin-bottom:16px;">
+            เลขที่ใบลา: ${l.leave_id}<br/>
+            เขียนที่ สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี<br/>
+            วันที่ ${window.formatThaiDateFull(String(l.created_at || todayISO()).slice(0, 10))}
+          </div>
+          <p><strong>เรื่อง</strong> ขอ${l.leave_type}</p>
+          <p><strong>เรียน</strong> ผู้อำนวยการสำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี</p>
+          <p style="text-indent:2.5em; margin-top:12px;">
+            ข้าพเจ้า <strong>${l.name}</strong> ตำแหน่ง <strong>${usr.image || '-'}</strong>
+            สังกัด ${usr.group || 'สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี'}
+            ขอ${l.leave_type} เนื่องจาก <strong>${l.reason}</strong>
+            ตั้งแต่วันที่ <strong>${window.formatThaiDateFull(l.start_date)}</strong>
+            ถึงวันที่ <strong>${window.formatThaiDateFull(l.end_date)}</strong>
+            มีกำหนด <strong>${l.total_days}</strong> วันทำการ
+          </p>
+          <p style="text-indent:2.5em; margin-top:10px;">
+            จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต
+          </p>
+          <div style="display:flex; justify-content:flex-end; margin-top:28px; text-align:center;">
+            <div style="width:260px;">
+              ขอแสดงความนับถือ<br/><br/>
+              (ลงชื่อ)..............................................<br/>
+              ( ${l.name} )<br/>
+              ผู้ขอลา
+            </div>
+          </div>
+          <hr style="margin:24px 0; border:1px solid #cbd5e1;" />
+          <div style="display:flex; justify-content:space-between; gap:20px; font-size:13pt;">
+            <div style="flex:1; border:1px solid #94a3b8; padding:12px; border-radius:6px;">
+              <strong>ความเห็นผู้ตรวจสอบ</strong><br/>
+              ผล: ${l.checker_email ? (l.status === 'ไม่อนุญาต' && !l.director_email ? 'ไม่อนุญาต' : 'รับรองแล้ว') : 'รอตรวจสอบ'}<br/>
+              ความเห็น: ${l.checker_note || '-'}<br/><br/>
+              ลงชื่อ ......................................<br/>
+              (${l.checker_email || 'ผู้ตรวจสอบ'})<br/>
+              วันที่ ${l.checker_date ? window.formatThaiDateFull(l.checker_date) : '......./......./.......'}
+            </div>
+            <div style="flex:1; border:1px solid #94a3b8; padding:12px; border-radius:6px;">
+              <strong>คำสั่งผู้อำนวยการ สพม.อุดรธานี</strong><br/>
+              ผล: ${l.director_email ? l.status : 'รอพิจารณา'}<br/>
+              ความเห็น: ${l.director_note || '-'}<br/><br/>
+              ลงชื่อ ......................................<br/>
+              (${l.director_email || 'ผู้อำนวยการฯ'})<br/>
+              วันที่ ${l.director_date ? window.formatThaiDateFull(l.director_date) : '......./......./.......'}
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('printLeaveArea').innerHTML = html;
+      window.print();
+    }
+
+    /* ==================== OFFICIAL TRIPS ==================== */
+
+    async function loadTripsView() {
+      const sel = document.getElementById('trEmp');
+      sel.innerHTML = app.users.map(u => `<option value="${u.code}">${u.code} - ${u.name}</option>`).join('');
+      if (app.user) sel.value = app.user.code;
+
+      const res = await window.apiGet('getTrips');
+      if (!res.success) return;
+      app.trips = res.trips;
+      const tbody = document.getElementById('tripsTableBody');
+      tbody.innerHTML = app.trips.length ? app.trips.map(t => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="px-3 py-2 font-semibold">${t.name}</td>
+          <td class="px-3 py-2"><p class="font-semibold">${t.title}</p><p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot mr-1"></i>${t.location}</p></td>
+          <td class="px-3 py-2 text-center text-xs">${window.formatThaiDate(t.start_date)} - ${window.formatThaiDate(t.end_date)}</td>
+          <td class="px-3 py-2 text-center text-xs">${t.doc_no || '-'}</td>
+          <td class="px-3 py-2 text-center">
+            ${(app.user.role === 'admin' || app.user.code === t.emp_code)
+              ? `<button onclick="deleteTrip('${t.trip_id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>`
+              : '-'}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="5" class="text-center py-6 text-slate-400 text-xs">ยังไม่มีรายการไปราชการ</td></tr>`;
+    }
+
+    async function submitTripForm(e) {
+      e.preventDefault();
+      const res = await window.apiPost('submitTrip', {
+        emp_code: document.getElementById('trEmp').value,
+        title: document.getElementById('trTitle').value,
+        location: document.getElementById('trLocation').value,
+        start_date: document.getElementById('trStart').value,
+        end_date: document.getElementById('trEnd').value,
+        doc_no: document.getElementById('trDocNo').value
+      });
+      if (res.success) {
+        Swal.fire('สำเร็จ', res.message, 'success');
+        e.target.reset();
+        loadTripsView();
+      } else { Swal.fire('ผิดพลาด', res.message, 'error'); }
+    }
+
+    async function deleteTrip(tripId) {
+      const c = await Swal.fire({ title: 'ยืนยันการลบ?', icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
+      if (!c.isConfirmed) return;
+      const res = await window.apiPost('deleteTrip', { trip_id: tripId });
+      if (res.success) loadTripsView();
+    }
+
+    /* ==================== REPORTS & MANUAL EDIT ==================== */
+
+    function toggleReportPicker() {
+      const mode = document.getElementById('repMode').value;
+      document.getElementById('repDailyWrap').classList.toggle('hidden', mode !== 'daily');
+      document.getElementById('repMonthWrap').classList.toggle('hidden', mode !== 'monthly');
+      document.getElementById('repYearWrap').classList.toggle('hidden', mode !== 'yearly');
+    }
+
+    async function loadReport() {
+      const mode = document.getElementById('repMode').value;
+      const params = { mode };
+      if (mode === 'daily') params.date = document.getElementById('repDate').value;
+      if (mode === 'monthly') params.month = document.getElementById('repMonth').value;
+      if (mode === 'yearly') params.year = document.getElementById('repYear').value;
+
+      const res = await window.apiGet('getReports', params);
+      if (!res.success) return;
+      app.lastReport = res;
+
+      const thead = document.getElementById('repThead');
+      const tbody = document.getElementById('repTbody');
+      const isAdmin = app.user.role === 'admin';
+
+      if (mode === 'daily') {
+        document.getElementById('repMeta').textContent = res.isHoliday
+          ? `วันหยุด: ${res.holidayName}`
+          : `ปกติ ${res.summary.normal} | สาย ${res.summary.late} | ลา ${res.summary.leave} | ไปราชการ ${res.summary.trip} | ขาด ${res.summary.absent}`;
+        thead.innerHTML = `<tr>
+          <th class="text-left px-3 py-2 rounded-l-xl">รหัส</th>
+          <th class="text-left px-3 py-2">ชื่อ-สกุล</th>
+          <th class="text-center px-3 py-2">เวลาเข้า</th>
+          <th class="text-center px-3 py-2">เวลาออก</th>
+          <th class="text-center px-3 py-2">ช่องทาง</th>
+          <th class="text-center px-3 py-2">สถานะ</th>
+          <th class="text-center px-3 py-2 rounded-r-xl">${isAdmin ? 'แก้ไขเวลา' : 'หมายเหตุ'}</th>
+        </tr>`;
+        tbody.innerHTML = res.rows.map(r => `
+          <tr class="hover:bg-blue-50/40">
+            <td class="px-3 py-2 font-mono text-xs">${r.emp_code}</td>
+            <td class="px-3 py-2"><p class="font-semibold">${r.name}</p><p class="text-[11px] text-slate-500">${r.position || ''}</p></td>
+            <td class="px-3 py-2 text-center font-mono text-xs">${r.time_in}</td>
+            <td class="px-3 py-2 text-center font-mono text-xs">${r.time_out}</td>
+            <td class="px-3 py-2 text-center text-xs">${r.method}</td>
+            <td class="px-3 py-2 text-center">${badgeStatus(r.status)}</td>
+            <td class="px-3 py-2 text-center text-xs">
+              ${isAdmin
+                ? `<button onclick="openManualModal('${r.emp_code}','${r.name}','${res.date}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-900 hover:bg-blue-100 font-bold"><i class="fa-solid fa-pen"></i> บันทึกมือ</button>`
+                : (r.note || '-')}
+            </td>
+          </tr>`).join('');
+      } else {
+        document.getElementById('repMeta').textContent = `วันทำการรวม (ไม่นับวันหยุด): ${res.total_working_days} วัน`;
+        thead.innerHTML = `<tr>
+          <th class="text-left px-3 py-2 rounded-l-xl">รหัส</th>
+          <th class="text-left px-3 py-2">ชื่อ-สกุล</th>
+          <th class="text-center px-3 py-2">ปกติ</th>
+          <th class="text-center px-3 py-2">มาสาย</th>
+          <th class="text-center px-3 py-2">ลา</th>
+          <th class="text-center px-3 py-2">ไปราชการ</th>
+          <th class="text-center px-3 py-2 rounded-r-xl">ขาด</th>
+        </tr>`;
+        tbody.innerHTML = res.rows.map(r => `
+          <tr class="hover:bg-blue-50/40">
+            <td class="px-3 py-2 font-mono text-xs">${r.emp_code}</td>
+            <td class="px-3 py-2 font-semibold">${r.name}</td>
+            <td class="px-3 py-2 text-center font-bold text-emerald-600">${r.normal}</td>
+            <td class="px-3 py-2 text-center font-bold text-amber-600">${r.late}</td>
+            <td class="px-3 py-2 text-center font-bold text-blue-600">${r.leave}</td>
+            <td class="px-3 py-2 text-center font-bold text-purple-600">${r.trip}</td>
+            <td class="px-3 py-2 text-center font-bold text-rose-600">${r.absent}</td>
+          </tr>`).join('');
+      }
+    }
+
+    async function openManualModal(empCode, name, date) {
+      const { value: formValues } = await Swal.fire({
+        title: `บันทึกเวลาด้วยมือ: ${name}`,
+        html: `
+          <div class="text-left space-y-2 text-sm">
+            <label class="block font-semibold">ประเภท</label>
+            <select id="swType" class="swal2-input w-full m-0"><option value="เข้า">เข้า</option><option value="ออก">ออก</option></select>
+            <label class="block font-semibold">เวลา (HH:mm)</label>
+            <input id="swTime" type="time" value="08:25" class="swal2-input w-full m-0" />
+            <label class="block font-semibold">สถานะ</label>
+            <select id="swStatus" class="swal2-input w-full m-0"><option value="ปกติ">ปกติ</option><option value="มาสาย">มาสาย</option></select>
+            <label class="block font-semibold">หมายเหตุ</label>
+            <input id="swNote" type="text" placeholder="ลืมสแกน / เครื่องขัดข้อง" class="swal2-input w-full m-0" />
+          </div>`,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        preConfirm: () => ({
+          type: document.getElementById('swType').value,
+          time: document.getElementById('swTime').value + ':00',
+          status: document.getElementById('swStatus').value,
+          note: document.getElementById('swNote').value
+        })
+      });
+      if (!formValues) return;
+      const res = await window.apiPost('manualAttendance', {
+        emp_code: empCode, date, ...formValues, recorded_by: app.user.email
+      });
+      if (res.success) {
+        Swal.fire('สำเร็จ', res.message, 'success');
+        loadReport();
+      } else { Swal.fire('ผิดพลาด', res.message, 'error'); }
+    }
+
+    function exportReportExcel() {
+      if (!app.lastReport || !app.lastReport.rows.length) {
+        Swal.fire('ไม่มีข้อมูล', 'กรุณากดแสดงรายงานก่อนส่งออก', 'info');
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(app.lastReport.rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Attendance_Report');
+      XLSX.writeFile(wb, `SPMU_Report_${app.lastReport.mode}_${todayISO()}.xlsx`);
+    }
+
+    /* ==================== USERS & EXCEL IMPORT ==================== */
+
+    async function loadUsersData() {
+      const res = await window.apiGet('getUsers');
+      if (res.success) app.users = res.users || [];
+    }
+
+    function renderUsersTable() {
+      const q = (document.getElementById('userSearch').value || '').toLowerCase();
+      const filtered = app.users.filter(u =>
+        u.code.toLowerCase().includes(q) || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+      );
+      document.getElementById('usersTableBody').innerHTML = filtered.map(u => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="px-3 py-2 font-mono text-xs">${u.code}</td>
+          <td class="px-3 py-2"><p class="font-semibold">${u.name}</p><p class="text-[11px] text-slate-500">${u.image || '-'} ${u.group ? '• ' + u.group : ''}</p></td>
+          <td class="px-3 py-2 text-xs">${u.email}</td>
+          <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-xs font-bold uppercase">${u.role}</span></td>
+          <td class="px-3 py-2 text-center">
+            ${u.has_face
+              ? '<span class="text-emerald-600 text-xs font-bold"><i class="fa-solid fa-check-circle"></i> พร้อม</span>'
+              : '<span class="text-slate-400 text-xs">ยังไม่มี</span>'}
+          </td>
+          <td class="px-3 py-2 text-center whitespace-nowrap space-x-1">
+            <a href="scan.html?mode=enroll&code=${encodeURIComponent(u.code)}" title="ลงทะเบียนใบหน้า 5 ท่า" class="inline-block px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold"><i class="fa-solid fa-camera"></i></a>
+            <button onclick='openUserModal(${JSON.stringify(u).replace(/'/g, "&apos;")})' class="px-2 py-1 rounded-lg bg-blue-50 text-blue-900 hover:bg-blue-100 text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteUser('${u.code}','${u.name}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('');
+    }
+
+    async function openUserModal(u = null) {
+      const { value: data } = await Swal.fire({
+        title: u ? 'แก้ไขข้อมูลบุคลากร' : 'เพิ่มบุคลากรใหม่',
+        html: `
+          <div class="text-left space-y-2 text-sm">
+            <input id="uCode" placeholder="รหัสบุคลากร" value="${u ? u.code : ''}" class="swal2-input w-full m-0" />
+            <input id="uName" placeholder="ชื่อ-สกุล" value="${u ? u.name : ''}" class="swal2-input w-full m-0" />
+            <input id="uPos" placeholder="ตำแหน่ง" value="${u ? (u.image || '') : ''}" class="swal2-input w-full m-0" />
+            <input id="uEmail" type="email" placeholder="อีเมล" value="${u ? u.email : ''}" class="swal2-input w-full m-0" />
+            <input id="uGroup" placeholder="กลุ่มงาน" value="${u ? (u.group || '') : ''}" class="swal2-input w-full m-0" />
+            <select id="uRole" class="swal2-input w-full m-0">
+              <option value="staff" ${u && u.role === 'staff' ? 'selected' : ''}>staff (บุคลากร)</option>
+              <option value="checker" ${u && u.role === 'checker' ? 'selected' : ''}>checker (ผู้ตรวจสอบ)</option>
+              <option value="director" ${u && u.role === 'director' ? 'selected' : ''}>director (ผู้อำนวยการ)</option>
+              <option value="admin" ${u && u.role === 'admin' ? 'selected' : ''}>admin (ผู้ดูแลระบบ)</option>
+            </select>
+          </div>`,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        preConfirm: () => ({
+          original_code: u ? u.code : '',
+          code: document.getElementById('uCode').value,
+          name: document.getElementById('uName').value,
+          image: document.getElementById('uPos').value,
+          email: document.getElementById('uEmail').value,
+          group: document.getElementById('uGroup').value,
+          role: document.getElementById('uRole').value
+        })
+      });
+      if (!data) return;
+      const res = await window.apiPost('saveUser', { user: data });
+      if (res.success) {
+        Swal.fire('สำเร็จ', res.message, 'success');
+        await loadUsersData();
+        renderUsersTable();
+      } else { Swal.fire('ผิดพลาด', res.message, 'error'); }
+    }
+
+    async function deleteUser(code, name) {
+      const c = await Swal.fire({ title: `ลบ ${name}?`, text: `รหัส ${code}`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
+      if (!c.isConfirmed) return;
+      const res = await window.apiPost('deleteUser', { code });
+      if (res.success) { await loadUsersData(); renderUsersTable(); }
+    }
+
+    async function handleImportExcel(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const mapped = json.map(r => ({
+            code: String(r.code ?? r['รหัส'] ?? '').trim(),
+            name: String(r.name ?? r['ชื่อ-สกุล'] ?? r['ชื่อ'] ?? '').trim(),
+            image: String(r.image ?? r['ตำแหน่ง'] ?? '').trim(),
+            email: String(r.email ?? r['อีเมล'] ?? '').trim(),
+            role: String(r.role || 'staff').trim(),
+            group: String(r.group ?? r['กลุ่มงาน'] ?? '').trim()
+          })).filter(r => r.code && r.name);
+
+          if (!mapped.length) {
+            Swal.fire('ไม่พบข้อมูล', 'ตรวจสอบชื่อคอลัมน์ในไฟล์ (code, name, image, email)', 'warning');
+            return;
+          }
+          const c = await Swal.fire({
+            title: `ยืนยันนำเข้า ${mapped.length} รายการ?`,
+            text: `ตัวอย่างรายการแรก: ${mapped[0].code} - ${mapped[0].name}`,
+            icon: 'question', showCancelButton: true, confirmButtonText: 'นำเข้า', cancelButtonText: 'ยกเลิก'
+          });
+          if (!c.isConfirmed) return;
+
+          Swal.fire({ title: 'กำลังนำเข้าข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          const res = await window.apiPost('importUsers', { users: mapped });
+          if (res.success) {
+            Swal.fire('สำเร็จ', res.message, 'success');
+            await loadUsersData();
+            renderUsersTable();
+          } else { Swal.fire('ผิดพลาด', res.message, 'error'); }
+        } catch (err) {
+          Swal.fire('อ่านไฟล์ไม่ได้', err.message, 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /* ==================== SETTINGS & GEOFENCING MAP ==================== */
+
+    async function loadSettingsView() {
+      const [setRes, holRes] = await Promise.all([
+        window.apiGet('getSettings'),
+        window.apiGet('getHolidays')
+      ]);
+      if (setRes.success) {
+        const s = setRes.settings;
+        app.settings = s;
+        document.getElementById('setWorkStart').value = s.work_start_time || '08:30';
+        document.getElementById('setWorkEnd').value = s.work_end_time || '16:30';
+        document.getElementById('setQrToken').value = s.qr_secret_token || '';
+        document.getElementById('setWifiIps').value = s.office_wifi_ips || '';
+        document.getElementById('setLat').value = s.office_lat ?? window.APP_CONFIG.DEFAULT_LAT;
+        document.getElementById('setLng').value = s.office_lng ?? window.APP_CONFIG.DEFAULT_LNG;
+        document.getElementById('setRadius').value = s.gps_radius_meters ?? 200;
+        app.polygonCoords = Array.isArray(s.office_geofence_polygon) ? s.office_geofence_polygon : [];
+        document.getElementById('setPolygonJson').value = JSON.stringify(app.polygonCoords);
+        renderQrPreview(s.qr_secret_token || '');
+        initGeoMap();
+        setGpsMode(s.gps_mode || 'radius');
+      }
+      if (holRes.success) {
+        app.holidays = holRes.holidays;
+        renderHolidays();
+      }
+    }
+
+    function renderQrPreview(token) {
+      const box = document.getElementById('qrPreview');
+      box.innerHTML = '';
+      if (!token) return;
+      new QRCode(box, { text: JSON.stringify({ token, office: 'SPMU' }), width: 140, height: 140 });
+    }
+
+    function regenQrToken() {
+      const t = 'SPMU-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+      document.getElementById('setQrToken').value = t;
+      renderQrPreview(t);
+    }
+
+    function printQrPoster() {
+      const canvas = document.querySelector('#qrPreview canvas');
+      if (!canvas) return;
+      const w = window.open('', '_blank');
+      w.document.write(`
+        <html><head><title>QR ลงเวลา สพม.อุดรธานี</title></head>
+        <body style="text-align:center;font-family:Sarabun,sans-serif;padding:40px;">
+          <h2>สแกน QR Code เพื่อลงเวลาปฏิบัติงาน</h2>
+          <h3>สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี</h3>
+          <img src="${canvas.toDataURL()}" style="width:320px;height:320px;margin:20px auto;"/>
+          <p>เปิดหน้าสแกนบนมือถือเพื่อสแกน QR นี้</p>
+          <script>window.onload=()=>window.print();<\/script>
+        </body></html>`);
+      w.document.close();
+    }
+
+    function initGeoMap() {
+      if (app.mapEngine) {
+        setTimeout(() => {
+          if (app.mapEngine === 'leaflet' && app.leaflet.map) app.leaflet.map.invalidateSize();
+        }, 250);
+        return;
+      }
+
+      const apiKey = window.APP_CONFIG.GOOGLE_MAPS_API_KEY;
+      if (apiKey && !window._gmapsLoaded) {
+        const s = document.createElement('script');
+        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=drawing`;
+        s.async = true;
+        s.onload = () => {
+          window._gmapsLoaded = true;
+          if (window.google && google.maps && google.maps.drawing && google.maps.drawing.DrawingManager) {
+            setupGoogleMap();
+          } else {
+            setupLeafletMap('Google Maps Drawing ไม่พร้อมใช้งาน — สลับเป็น Leaflet.js อัตโนมัติ');
+          }
+        };
+        s.onerror = () => setupLeafletMap('โหลด Google Maps ไม่สำเร็จ — สลับเป็น Leaflet.js อัตโนมัติ');
+        document.head.appendChild(s);
+      } else {
+        setupLeafletMap('Leaflet.js + Leaflet.draw (OpenStreetMap / ดาวเทียม)');
+      }
+    }
+
+    function setupGoogleMap() {
+      app.mapEngine = 'google';
+      document.getElementById('mapEngineBadge').textContent = 'เครื่องมือแผนที่: Google Maps Drawing Library';
+      const center = {
+        lat: parseFloat(document.getElementById('setLat').value) || window.APP_CONFIG.DEFAULT_LAT,
+        lng: parseFloat(document.getElementById('setLng').value) || window.APP_CONFIG.DEFAULT_LNG
+      };
+      const map = new google.maps.Map(document.getElementById('geoMap'), { center, zoom: 17, mapTypeId: 'hybrid' });
+      app.gmap.map = map;
+
+      app.gmap.marker = new google.maps.Marker({ position: center, map, draggable: true });
+      app.gmap.circle = new google.maps.Circle({
+        map, center,
+        radius: parseFloat(document.getElementById('setRadius').value) || 200,
+        fillColor: '#3b82f6', fillOpacity: 0.22, strokeColor: '#1e3a8a', strokeWeight: 2
+      });
+      app.gmap.marker.addListener('dragend', ev => {
+        document.getElementById('setLat').value = ev.latLng.lat().toFixed(6);
+        document.getElementById('setLng').value = ev.latLng.lng().toFixed(6);
+        syncManualCircle();
+      });
+      map.addListener('click', ev => {
+        if (app.gpsMode === 'radius') {
+          document.getElementById('setLat').value = ev.latLng.lat().toFixed(6);
+          document.getElementById('setLng').value = ev.latLng.lng().toFixed(6);
+          syncManualCircle();
+        }
+      });
+
+      const dm = new google.maps.drawing.DrawingManager({
+        drawingControl: true,
+        drawingControlOptions: { drawingModes: ['polygon'] },
+        polygonOptions: { editable: true, fillColor: '#2563eb', fillOpacity: 0.25, strokeColor: '#1e3a8a', strokeWeight: 2 }
+      });
+      dm.setMap(map);
+      app.gmap.drawingManager = dm;
+
+      const saveGPoly = (poly) => {
+        const coords = poly.getPath().getArray().map(p => [Number(p.lat().toFixed(6)), Number(p.lng().toFixed(6))]);
+        app.polygonCoords = coords;
+        document.getElementById('setPolygonJson').value = JSON.stringify(coords);
+      };
+
+      google.maps.event.addListener(dm, 'polygoncomplete', poly => {
+        if (app.gmap.polygon) app.gmap.polygon.setMap(null);
+        app.gmap.polygon = poly;
+        dm.setDrawingMode(null);
+        saveGPoly(poly);
+        poly.getPath().addListener('set_at', () => saveGPoly(poly));
+        poly.getPath().addListener('insert_at', () => saveGPoly(poly));
+      });
+
+      if (app.polygonCoords.length >= 3) {
+        app.gmap.polygon = new google.maps.Polygon({
+          paths: app.polygonCoords.map(c => ({ lat: c[0], lng: c[1] })),
+          editable: true, fillColor: '#2563eb', fillOpacity: 0.25, strokeColor: '#1e3a8a', map
+        });
+        app.gmap.polygon.getPath().addListener('set_at', () => saveGPoly(app.gmap.polygon));
+        app.gmap.polygon.getPath().addListener('insert_at', () => saveGPoly(app.gmap.polygon));
+      }
+    }
+
+    function setupLeafletMap(badgeText) {
+      app.mapEngine = 'leaflet';
+      document.getElementById('mapEngineBadge').textContent = 'เครื่องมือแผนที่: ' + badgeText;
+
+      const lat = parseFloat(document.getElementById('setLat').value) || window.APP_CONFIG.DEFAULT_LAT;
+      const lng = parseFloat(document.getElementById('setLng').value) || window.APP_CONFIG.DEFAULT_LNG;
+      const rad = parseFloat(document.getElementById('setRadius').value) || 200;
+
+      const map = L.map('geoMap').setView([lat, lng], 17);
+      const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, attribution: '&copy; OpenStreetMap' });
+      const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, attribution: 'Esri Satellite' });
+      osm.addTo(map);
+      L.control.layers({ 'แผนที่ถนน': osm, 'ภาพถ่ายดาวเทียม': sat }).addTo(map);
+
+      const drawnItems = new L.FeatureGroup();
+      map.addLayer(drawnItems);
+
+      const drawControl = new L.Control.Draw({
+        edit: { featureGroup: drawnItems },
+        draw: { polygon: { allowIntersection: false, showArea: true, shapeOptions: { color: '#1e3a8a', fillColor: '#3b82f6' } }, polyline: false, rectangle: true, circle: false, circlemarker: false, marker: false }
+      });
+      map.addControl(drawControl);
+
+      const syncLPoly = () => {
+        const layers = drawnItems.getLayers();
+        if (layers.length > 0) {
+          const ll = layers[0].getLatLngs()[0] || [];
+          app.polygonCoords = ll.map(p => [Number(p.lat.toFixed(6)), Number(p.lng.toFixed(6))]);
+        } else {
+          app.polygonCoords = [];
+        }
+        document.getElementById('setPolygonJson').value = JSON.stringify(app.polygonCoords);
+      };
+
+      map.on(L.Draw.Event.CREATED, e => {
+        drawnItems.clearLayers();
+        drawnItems.addLayer(e.layer);
+        syncLPoly();
+      });
+      map.on(L.Draw.Event.EDITED, syncLPoly);
+      map.on(L.Draw.Event.DELETED, syncLPoly);
+
+      if (app.polygonCoords.length >= 3) {
+        const poly = L.polygon(app.polygonCoords, { color: '#1e3a8a', fillColor: '#3b82f6', fillOpacity: 0.25 });
+        drawnItems.addLayer(poly);
+      }
+
+      const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+      const circle = L.circle([lat, lng], { radius: rad, color: '#1e3a8a', fillColor: '#3b82f6', fillOpacity: 0.2 }).addTo(map);
+
+      marker.on('dragend', () => {
+        const p = marker.getLatLng();
+        document.getElementById('setLat').value = p.lat.toFixed(6);
+        document.getElementById('setLng').value = p.lng.toFixed(6);
+        circle.setLatLng(p);
+      });
+
+      map.on('click', ev => {
+        if (app.gpsMode === 'radius') {
+          document.getElementById('setLat').value = ev.latlng.lat.toFixed(6);
+          document.getElementById('setLng').value = ev.latlng.lng.toFixed(6);
+          syncManualCircle();
+        }
+      });
+
+      app.leaflet = { map, drawnItems, marker, circle };
+      setTimeout(() => map.invalidateSize(), 250);
+    }
+
+    function setGpsMode(mode) {
+      app.gpsMode = mode;
+      const bPoly = document.getElementById('btnModePolygon');
+      const bRad = document.getElementById('btnModeRadius');
+      const isPoly = mode === 'polygon';
+      bPoly.className = isPoly ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white shadow' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-blue-900';
+      bRad.className = !isPoly ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white shadow' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-blue-900';
+      document.getElementById('polygonGeoPanel').classList.toggle('hidden', !isPoly);
+      document.getElementById('manualGeoPanel').classList.toggle('hidden', isPoly);
+    }
+
+    function syncManualCircle() {
+      const lat = parseFloat(document.getElementById('setLat').value);
+      const lng = parseFloat(document.getElementById('setLng').value);
+      const rad = parseFloat(document.getElementById('setRadius').value) || 200;
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      if (app.mapEngine === 'leaflet' && app.leaflet.map) {
+        app.leaflet.marker.setLatLng([lat, lng]);
+        app.leaflet.circle.setLatLng([lat, lng]).setRadius(rad);
+        app.leaflet.map.panTo([lat, lng]);
+      } else if (app.mapEngine === 'google' && app.gmap.map) {
+        const pos = { lat, lng };
+        app.gmap.marker.setPosition(pos);
+        app.gmap.circle.setCenter(pos);
+        app.gmap.circle.setRadius(rad);
+        app.gmap.map.panTo(pos);
+      }
+    }
+
+    function clearPolygonShape() {
+      app.polygonCoords = [];
+      document.getElementById('setPolygonJson').value = '[]';
+      if (app.mapEngine === 'leaflet' && app.leaflet.drawnItems) app.leaflet.drawnItems.clearLayers();
+      if (app.mapEngine === 'google' && app.gmap.polygon) { app.gmap.polygon.setMap(null); app.gmap.polygon = null; }
+    }
+
+    function useMyCurrentLocation() {
+      if (!navigator.geolocation) { Swal.fire('ไม่รองรับ GPS', '', 'warning'); return; }
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('setLat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('setLng').value = pos.coords.longitude.toFixed(6);
+        syncManualCircle();
+        if (app.mapEngine === 'leaflet' && app.leaflet.map) app.leaflet.map.setZoom(18);
+        if (app.mapEngine === 'google' && app.gmap.map) app.gmap.map.setZoom(18);
+      }, err => Swal.fire('ดึงพิกัดไม่สำเร็จ', err.message, 'error'), { enableHighAccuracy: true });
+    }
+
+    async function saveAllSettings() {
+      if (app.gpsMode === 'polygon' && app.polygonCoords.length < 3) {
+        Swal.fire('กรุณาวาดพื้นที่ Polygon', 'โหมด Polygon ต้องมีอย่างน้อย 3 จุดบนแผนที่ หรือสลับไปโหมดระบุพิกัดและรัศมี', 'warning');
+        return;
+      }
+      const settingsPayload = {
+        work_start_time: document.getElementById('setWorkStart').value,
+        work_end_time: document.getElementById('setWorkEnd').value,
+        gps_mode: app.gpsMode,
+        office_lat: document.getElementById('setLat').value,
+        office_lng: document.getElementById('setLng').value,
+        gps_radius_meters: document.getElementById('setRadius').value,
+        office_geofence_polygon: app.polygonCoords,
+        qr_secret_token: document.getElementById('setQrToken').value,
+        office_wifi_ips: document.getElementById('setWifiIps').value
+      };
+      Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      const res = await window.apiPost('saveSettings', { settings: settingsPayload });
+      if (res.success) {
+        app.settings = {
+          ...settingsPayload,
+          office_lat: parseFloat(settingsPayload.office_lat),
+          office_lng: parseFloat(settingsPayload.office_lng),
+          gps_radius_meters: parseFloat(settingsPayload.gps_radius_meters)
+        };
+        refreshGpsBadge();
+        Swal.fire('บันทึกสำเร็จ', res.message, 'success');
+      } else { Swal.fire('ผิดพลาด', res.message, 'error'); }
+    }
+
+    /* ==================== HOLIDAYS ==================== */
+
+    function renderHolidays() {
+      document.getElementById('holidaysList').innerHTML = app.holidays.map(h => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-blue-50/70 text-xs">
+          <div><p class="font-bold text-blue-900">${h.holiday_name}</p><p class="text-slate-500">${window.formatThaiDate(h.date)}</p></div>
+          <button onclick="deleteHoliday('${h.date}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
+    }
+
+    async function addHoliday(e) {
+      e.preventDefault();
+      const res = await window.apiPost('saveHoliday', {
+        date: document.getElementById('holDate').value,
+        holiday_name: document.getElementById('holName').value
+      });
+      if (res.success) {
+        document.getElementById('holName').value = '';
+        const h = await window.apiGet('getHolidays');
+        app.holidays = h.holidays || [];
+        renderHolidays();
+      }
+    }
+
+    async function deleteHoliday(date) {
+      const res = await window.apiPost('deleteHoliday', { date });
+      if (res.success) {
+        const h = await window.apiGet('getHolidays');
+        app.holidays = h.holidays || [];
+        renderHolidays();
+      }
+    }
+
+    /* ==================== BOOT ==================== */
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyBrandLogos();
+      const saved = localStorage.getItem('spmu_session_user');
+      if (saved) {
+        try {
+          app.user = JSON.parse(saved);
+          enterApp();
+        } catch (e) { localStorage.removeItem('spmu_session_user'); }
+      }
+    });
+  </script>
+</body>
+</html>

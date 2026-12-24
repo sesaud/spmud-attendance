@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>สแกนลงเวลา | สพม.อุดรธานี</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="config.js"></script>
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #eff6ff;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.85) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.85) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .soft-card {
+      box-shadow: 10px 10px 24px rgba(30, 58, 138, 0.10), -6px -6px 16px rgba(255, 255, 255, 0.9);
+    }
+    .video-mirror { transform: scaleX(-1); }
+    .tab-active {
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- Header -->
+  <header class="bg-white/90 backdrop-blur border-b border-blue-100 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div id="brandLogo" class="w-10 h-10 shrink-0"></div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-blue-900 leading-tight">ระบบสแกนลงเวลา (ไม่ใช้รหัสผ่าน)</h1>
+          <p class="text-[11px] sm:text-xs text-blue-600">สพม.อุดรธานี • Face AI &amp; QR Code</p>
+        </div>
+      </div>
+      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-house"></i>
+        <span>หน้าหลัก</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 space-y-4">
+
+    <!-- Status Pills: GPS + Clock -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="gpsBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 flex items-center gap-2 shadow-sm">
+        <i class="fa-solid fa-location-crosshairs animate-pulse"></i>
+        <span>กำลังตรวจสอบพิกัด GPS...</span>
+      </div>
+      <div class="px-3 py-1.5 rounded-full text-xs font-bold bg-white text-blue-900 shadow-sm flex items-center gap-2">
+        <i class="fa-regular fa-clock text-blue-600"></i>
+        <span id="liveClock">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl soft-card">
+      <button id="tab-face" onclick="switchMode('face')" class="tab-active py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-face-smile"></i><span>สแกนใบหน้า</span>
+      </button>
+      <button id="tab-enroll" onclick="switchMode('enroll')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-blue-900 hover:bg-blue-50 transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-user-plus"></i><span>ลงทะเบียน 5 ท่า</span>
+      </button>
+      <button id="tab-qr" onclick="switchMode('qr')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-blue-900 hover:bg-blue-50 transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-qrcode"></i><span>สแกน QR</span>
+      </button>
+    </div>
+
+    <!-- Check-In / Out Toggle (สำหรับโหมด face และ qr) -->
+    <div id="attTypeBar" class="bg-white rounded-2xl p-3 soft-card flex items-center justify-between gap-3">
+      <span class="text-sm font-semibold text-blue-900"><i class="fa-solid fa-right-left mr-1.5 text-blue-500"></i>ประเภทการลงเวลา</span>
+      <div class="flex gap-2">
+        <button id="btnTypeIn" onclick="setAttType('เข้า')" class="px-4 py-1.5 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow">เข้า</button>
+        <button id="btnTypeOut" onclick="setAttType('ออก')" class="px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600">ออก</button>
+      </div>
+    </div>
+
+    <!-- FACE SCAN & ENROLL CARD -->
+    <section id="faceSection" class="bg-white rounded-3xl p-4 soft-card space-y-3">
+      <!-- Enrollment Controls -->
+      <div id="enrollControls" class="hidden space-y-3 pb-3 border-b border-blue-100">
+        <div>
+          <label class="block text-xs font-bold text-blue-900 mb-1">เลือกบุคลากรที่ต้องการลงทะเบียนใบหน้า (5 ท่า)</label>
+          <select id="enrollUserSelect" class="w-full rounded-xl border border-blue-200 bg-blue-50/40 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none">
+            <option value="">-- กำลังโหลดรายชื่อ --</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btnStartEnroll" onclick="startEnrollSequence()" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-bold shadow transition">
+            <i class="fa-solid fa-camera mr-1.5"></i>เริ่มถ่าย 5 ท่าอัตโนมัติ (~10 วินาที)
+          </button>
+          <button onclick="resetEnroll()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">ล้าง</button>
+        </div>
+        <div id="poseInstruction" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
+          <p class="text-xs text-blue-700 font-semibold">ขั้นตอนที่ <span id="poseStepNum">1</span> / 5</p>
+          <p id="poseText" class="text-base font-bold text-blue-900 mt-0.5">มองตรงที่กล้อง</p>
+          <div class="w-full bg-blue-100 h-2 rounded-full mt-2 overflow-hidden">
+            <div id="poseProgress" class="bg-blue-600 h-2 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="enrollThumbs" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- Camera Viewport -->
+      <div class="relative w-full aspect-[4/3] sm:aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-inner">
+        <video id="video" autoplay muted playsinline class="w-full h-full object-cover video-mirror"></video>
+        <canvas id="overlay" class="absolute inset-0 w-full h-full pointer-events-none video-mirror"></canvas>
+
+        <!-- Loading overlay -->
+        <div id="cameraLoading" class="absolute inset-0 bg-blue-950/85 text-white flex flex-col items-center justify-center p-4 text-center z-10">
+          <i class="fa-solid fa-circle-notch fa-spin text-3xl text-blue-300 mb-3"></i>
+          <p id="loadingText" class="text-sm font-semibold">กำลังโหลดโมเดล AI และเปิดกล้อง...</p>
+        </div>
+
+        <!-- Switch Camera Button -->
+        <button onclick="flipCamera()" title="สลับกล้องหน้า/หลัง"
+          class="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-white/85 backdrop-blur text-blue-900 shadow-lg flex items-center justify-center hover:bg-white transition">
+          <i class="fa-solid fa-camera-rotate"></i>
+        </button>
+
+        <!-- Status Banner on video -->
+        <div id="scanBanner" class="absolute bottom-3 left-3 right-3 z-20 px-3 py-2 rounded-xl bg-slate-900/70 backdrop-blur text-white text-xs sm:text-sm font-semibold text-center">
+          มองกล้องเพื่อสแกนลงเวลาอัตโนมัติ
+        </div>
+      </div>
+
+      <!-- Registered Faces Summary -->
+      <div class="flex flex-wrap items-center justify-between text-xs text-slate-600 pt-1">
+        <span id="modelInfo"><i class="fa-solid fa-microchip mr-1 text-blue-500"></i>พร้อมใช้งานเมื่อโหลดโมเดลเสร็จ</span>
+        <span id="enrolledCountBadge" class="font-bold text-blue-800">ฐานข้อมูลใบหน้า: 0 คน</span>
+      </div>
+    </section>
+
+    <!-- QR CODE SCANNER CARD -->
+    <section id="qrSection" class="hidden bg-white rounded-3xl p-4 soft-card space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-blue-900 mb-1">บุคลากรที่ลงเวลา (จำค่าล่าสุดให้อัตโนมัติ)</label>
+        <select id="qrUserSelect" onchange="localStorage.setItem('spmu_last_qr_code', this.value)"
+          class="w-full rounded-xl border border-blue-200 bg-blue-50/40 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none">
+          <option value="">-- เลือกรหัส / ชื่อ-สกุล --</option>
+        </select>
+      </div>
+      <div id="qrReader" class="rounded-2xl overflow-hidden bg-slate-900 min-h-[260px]"></div>
+      <p class="text-xs text-center text-slate-500">
+        <i class="fa-solid fa-shield-halved text-blue-600 mr-1"></i>สแกน QR Code ประจำจุดลงเวลาของ สพม.อุดรธานี ระบบจะตรวจสอบ Token ความปลอดภัยกับเซิร์ฟเวอร์อัตโนมัติ
+      </p>
+    </section>
+
+    <!-- Latest Result Card -->
+    <section id="lastResultBox" class="hidden bg-white rounded-2xl p-4 soft-card border-l-4 border-emerald-500 flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+        <i class="fa-solid fa-check-circle"></i>
+      </div>
+      <div class="min-w-0">
+        <p id="resTitle" class="font-bold text-blue-900 truncate"></p>
+        <p id="resSub" class="text-xs text-slate-600"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-4 text-center text-xs text-blue-900/70">
+    พัฒนาระบบโดยกลุ่ม DLICT สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี
+  </footer>
+
+  <script>
+    const state = {
+      mode: 'face', // 'face' | 'enroll' | 'qr'
+      attType: new Date().getHours() < 12 ? 'เข้า' : 'ออก',
+      facingMode: 'user',
+      stream: null,
+      modelsLoaded: false,
+      users: [],
+      faceMatcher: null,
+      settings: null,
+      gps: { lat: null, lng: null, status: null },
+      detectTimer: null,
+      matchStreak: { label: '', count: 0 },
+      cooldown: {}, // emp_code -> timestamp ms
+      enrolling: false,
+      enrollDescriptors: [],
+      qrScanner: null,
+      qrBusy: false
+    };
+
+    const POSE_PROMPTS = [
+      'มองตรงที่กล้อง',
+      'หันหน้าไปทางซ้ายเล็กน้อย',
+      'หันหน้าไปทางขวาเล็กน้อย',
+      'เงยหน้าขึ้นเล็กน้อย',
+      'ยิ้มหรือก้มหน้าเล็กน้อย'
+    ];
+
+    function beep(freq = 880, dur = 120) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, dur);
+      } catch (e) {}
+    }
+
+    function speakThai(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'th-TH';
+          u.rate = 1.05;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function setAttType(type) {
+      state.attType = type;
+      const bIn = document.getElementById('btnTypeIn');
+      const bOut = document.getElementById('btnTypeOut');
+      if (type === 'เข้า') {
+        bIn.className = 'px-4 py-1.5 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow';
+        bOut.className = 'px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600';
+      } else {
+        bOut.className = 'px-4 py-1.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow';
+        bIn.className = 'px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-600';
+      }
+    }
+
+    function startClock() {
+      const tick = () => {
+        const now = new Date();
+        document.getElementById('liveClock').textContent = now.toLocaleTimeString('th-TH', { hour12: false });
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function startGpsWatch() {
+      if (!navigator.geolocation) {
+        updateGpsBadge({ inside: false, label: 'เบราว์เซอร์ไม่รองรับ GPS' });
+        return;
+      }
+      navigator.geolocation.watchPosition(
+        pos => {
+          state.gps.lat = pos.coords.latitude;
+          state.gps.lng = pos.coords.longitude;
+          if (state.settings) {
+            state.gps.status = window.checkGeofenceLocal(state.gps.lat, state.gps.lng, state.settings);
+            updateGpsBadge(state.gps.status);
+          }
+        },
+        err => {
+          updateGpsBadge({ inside: false, label: 'กรุณาอนุญาตสิทธิ์ GPS (' + err.code + ')' });
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    }
+
+    function updateGpsBadge(st) {
+      const el = document.getElementById('gpsBadge');
+      if (!st) return;
+      if (st.inside) {
+        el.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-2 shadow-sm';
+        el.innerHTML = `<i class="fa-solid fa-location-dot"></i><span>${st.label}</span>`;
+      } else {
+        el.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 flex items-center gap-2 shadow-sm';
+        el.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${st.label}</span>`;
+      }
+    }
+
+    async function fetchInitialData() {
+      try {
+        const [cfgRes, userRes] = await Promise.all([
+          window.apiGet('getPublicConfig'),
+          window.apiGet('getUsers', { includeDescriptors: 'true' })
+        ]);
+        if (cfgRes.success) {
+          state.settings = cfgRes.settings;
+          if (state.gps.lat !== null) {
+            state.gps.status = window.checkGeofenceLocal(state.gps.lat, state.gps.lng, state.settings);
+            updateGpsBadge(state.gps.status);
+          }
+        }
+        if (userRes.success) {
+          state.users = userRes.users || [];
+          populateUserSelects();
+          rebuildFaceMatcher();
+        }
+      } catch (err) {
+        console.error(err);
+        Swal.fire('เชื่อมต่อ API ไม่สำเร็จ', 'กรุณาตรวจสอบ GAS_API_URL ในไฟล์ config.js', 'error');
+      }
+    }
+
+    function populateUserSelects() {
+      const enrollSel = document.getElementById('enrollUserSelect');
+      const qrSel = document.getElementById('qrUserSelect');
+      const opts = state.users
+        .map(u => `<option value="${u.code}">${u.code} - ${u.name}${u.has_face ? ' (มีข้อมูลใบหน้าแล้ว)' : ''}</option>`)
+        .join('');
+      enrollSel.innerHTML = `<option value="">-- เลือกบุคลากร --</option>${opts}`;
+      qrSel.innerHTML = `<option value="">-- เลือกรหัส / ชื่อ-สกุล --</option>${opts}`;
+
+      const lastQr = localStorage.getItem('spmu_last_qr_code');
+      if (lastQr) qrSel.value = lastQr;
+
+      const params = new URLSearchParams(window.location.search);
+      const qCode = params.get('code');
+      if (qCode) enrollSel.value = qCode;
+    }
+
+    function rebuildFaceMatcher() {
+      if (!window.faceapi) return;
+      const labeled = [];
+      state.users.forEach(u => {
+        if (Array.isArray(u.face_descriptors) && u.face_descriptors.length > 0) {
+          const valid = u.face_descriptors
+            .filter(d => Array.isArray(d) && d.length === 128)
+            .map(d => new Float32Array(d));
+          if (valid.length > 0) {
+            labeled.push(new faceapi.LabeledFaceDescriptors(u.code, valid));
+          }
+        }
+      });
+      document.getElementById('enrolledCountBadge').textContent = `ฐานข้อมูลใบหน้า: ${labeled.length} คน`;
+      state.faceMatcher = labeled.length > 0
+        ? new faceapi.FaceMatcher(labeled, window.APP_CONFIG.FACE_MATCH_THRESHOLD)
+        : null;
+    }
+
+    async function loadFaceModels() {
+      if (state.modelsLoaded) return;
+      document.getElementById('loadingText').textContent = 'กำลังโหลดโมเดลจดจำใบหน้า AI...';
+      const url = window.APP_CONFIG.FACE_MODEL_URL;
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(url),
+        faceapi.nets.faceLandmark68Net.loadFromUri(url),
+        faceapi.nets.faceRecognitionNet.loadFromUri(url)
+      ]);
+      state.modelsLoaded = true;
+      document.getElementById('modelInfo').innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i>โมเดล AI พร้อมทำงาน`;
+    }
+
+    async function startCamera() {
+      stopCamera();
+      document.getElementById('cameraLoading').classList.remove('hidden');
+      document.getElementById('loadingText').textContent = 'กำลังขอสิทธิ์เปิดกล้อง...';
+      try {
+        const video = document.getElementById('video');
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        state.stream = stream;
+        video.srcObject = stream;
+        video.classList.toggle('video-mirror', state.facingMode === 'user');
+        document.getElementById('overlay').classList.toggle('video-mirror', state.facingMode === 'user');
+        await video.play();
+        await loadFaceModels();
+        document.getElementById('cameraLoading').classList.add('hidden');
+        startFaceLoop();
+      } catch (err) {
+        document.getElementById('loadingText').textContent = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
+      }
+    }
+
+    function stopCamera() {
+      if (state.detectTimer) { clearInterval(state.detectTimer); state.detectTimer = null; }
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+    }
+
+    function flipCamera() {
+      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+      startCamera();
+    }
+
+    function startFaceLoop() {
+      if (state.detectTimer) clearInterval(state.detectTimer);
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('overlay');
+
+      state.detectTimer = setInterval(async () => {
+        if (!state.modelsLoaded || !state.stream || state.mode !== 'face' || state.enrolling) return;
+        if (video.readyState < 2) return;
+
+        const w = video.videoWidth, h = video.videoHeight;
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.55 });
+        const det = await faceapi.detectSingleFace(video, options).withFaceLandmarks().withFaceDescriptor();
+        const banner = document.getElementById('scanBanner');
+
+        if (!det) {
+          state.matchStreak = { label: '', count: 0 };
+          banner.textContent = 'มองกล้องเพื่อสแกนลงเวลาอัตโนมัติ';
+          return;
+        }
+
+        const box = det.detection.box;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#60a5fa';
+        ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+        if (!state.faceMatcher) {
+          banner.textContent = 'ยังไม่มีข้อมูลใบหน้าในระบบ กรุณาลงทะเบียนในแท็บ "ลงทะเบียน 5 ท่า"';
+          return;
+        }
+
+        const match = state.faceMatcher.findBestMatch(det.descriptor);
+        if (match.label === 'unknown') {
+          state.matchStreak = { label: '', count: 0 };
+          ctx.strokeStyle = '#f87171';
+          ctx.strokeRect(box.x, box.y, box.width, box.height);
+          banner.textContent = `ยังไม่รู้จักใบหน้านี้ (ระยะห่าง ${match.distance.toFixed(2)})`;
+          return;
+        }
+
+        const user = state.users.find(u => u.code === match.label);
+        ctx.strokeStyle = '#34d399';
+        ctx.strokeRect(box.x, box.y, box.width, box.height);
+        banner.textContent = `ตรวจพบ: ${user ? user.name : match.label} (กำลังยืนยัน...)`;
+
+        if (state.matchStreak.label === match.label) {
+          state.matchStreak.count++;
+        } else {
+          state.matchStreak = { label: match.label, count: 1 };
+        }
+
+        if (state.matchStreak.count >= 2) {
+          state.matchStreak = { label: '', count: 0 };
+          const nowMs = Date.now();
+          if (state.cooldown[match.label] && nowMs - state.cooldown[match.label] < 15000) {
+            return;
+          }
+          state.cooldown[match.label] = nowMs;
+          await submitFaceAttendance(user || { code: match.label, name: match.label });
+        }
+      }, 650);
+    }
+
+    async function submitFaceAttendance(user) {
+      if (state.settings && state.gps.status && !state.gps.status.inside) {
+        beep(300, 220);
+        Swal.fire({
+          toast: true, position: 'top', icon: 'error', timer: 3500, showConfirmButton: false,
+          title: state.gps.status.label
+        });
+        return;
+      }
+
+      document.getElementById('scanBanner').textContent = `กำลังบันทึกเวลาให้ ${user.name}...`;
+      try {
+        const res = await window.apiPost('recordAttendance', {
+          emp_code: user.code,
+          type: state.attType,
+          method: 'FACE',
+          lat: state.gps.lat,
+          lng: state.gps.lng,
+          note: 'สแกนใบหน้าอัตโนมัติ'
+        });
+
+        if (res.success) {
+          beep(980, 140);
+          speakThai(`บันทึกเวลา${state.attType} ${user.name} เรียบร้อยค่ะ`);
+          showLastResult(res.record.name, `${res.record.type} • ${res.record.time.slice(0, 5)} น. • สถานะ: ${res.record.status} (FACE)`, true);
+          Swal.fire({ toast: true, position: 'top', icon: 'success', timer: 3000, showConfirmButton: false, title: res.message });
+        } else {
+          beep(280, 260);
+          showLastResult(user.name, res.message, false);
+          Swal.fire({ toast: true, position: 'top', icon: 'error', timer: 3500, showConfirmButton: false, title: res.message });
+        }
+      } catch (err) {
+        Swal.fire({ toast: true, position: 'top', icon: 'error', timer: 3000, showConfirmButton: false, title: 'บันทึกไม่สำเร็จ: ' + err.message });
+      }
+    }
+
+    function showLastResult(title, sub, ok) {
+      const box = document.getElementById('lastResultBox');
+      box.classList.remove('hidden', 'border-emerald-500', 'border-rose-500');
+      box.classList.add(ok ? 'border-emerald-500' : 'border-rose-500');
+      document.getElementById('resTitle').textContent = title;
+      document.getElementById('resSub').textContent = sub;
+    }
+
+    /* ==================== 5-POSE ENROLLMENT ==================== */
+
+    function resetEnroll() {
+      state.enrolling = false;
+      state.enrollDescriptors = [];
+      document.getElementById('enrollThumbs').innerHTML = '';
+      document.getElementById('poseInstruction').classList.add('hidden');
+      document.getElementById('poseProgress').style.width = '0%';
+    }
+
+    async function startEnrollSequence() {
+      const code = document.getElementById('enrollUserSelect').value;
+      if (!code) {
+        Swal.fire('กรุณาเลือกบุคลากร', 'เลือกรายชื่อบุคลากรที่ต้องการลงทะเบียนใบหน้าก่อน', 'warning');
+        return;
+      }
+      if (!state.modelsLoaded) {
+        Swal.fire('รอสักครู่', 'โมเดล AI ยังโหลดไม่เสร็จ', 'info');
+        return;
+      }
+
+      resetEnroll();
+      state.enrolling = true;
+      const btn = document.getElementById('btnStartEnroll');
+      btn.disabled = true;
+      document.getElementById('poseInstruction').classList.remove('hidden');
+
+      const video = document.getElementById('video');
+      const thumbsEl = document.getElementById('enrollThumbs');
+      const captured = [];
+
+      for (let i = 0; i < 5; i++) {
+        document.getElementById('poseStepNum').textContent = i + 1;
+        document.getElementById('poseText').textContent = POSE_PROMPTS[i];
+        document.getElementById('poseProgress').style.width = `${(i / 5) * 100}%`;
+        speakThai(POSE_PROMPTS[i]);
+        document.getElementById('scanBanner').textContent = `ท่าที่ ${i + 1}/5: ${POSE_PROMPTS[i]}`;
+
+        // รอ ~1.8 วินาทีต่อท่า เพื่อให้ผู้ใช้ขยับหน้า (รวม ~10 วินาที)
+        let det = null;
+        for (let attempt = 0; attempt < 15; attempt++) {
+          await new Promise(r => setTimeout(r, attempt === 0 ? 1300 : 350));
+          const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.55 });
+          det = await faceapi.detectSingleFace(video, options).withFaceLandmarks().withFaceDescriptor();
+          if (det) break;
+        }
+        if (!det) {
+          state.enrolling = false;
+          btn.disabled = false;
+          Swal.fire('ตรวจไม่พบใบหน้า', `ไม่พบใบหน้าในท่าที่ ${i + 1} กรุณาเพิ่มแสงและลองใหม่อีกครั้ง`, 'error');
+          return;
+        }
+
+        beep(740 + i * 70, 100);
+        captured.push(Array.from(det.descriptor));
+
+        // จับภาพตัวอย่าง (Thumbnail)
+        const c = document.createElement('canvas');
+        c.width = 120; c.height = 90;
+        const cctx = c.getContext('2d');
+        cctx.translate(c.width, 0);
+        cctx.scale(-1, 1);
+        cctx.drawImage(video, 0, 0, c.width, c.height);
+        const img = document.createElement('img');
+        img.src = c.toDataURL('image/jpeg', 0.65);
+        img.className = 'w-full aspect-[4/3] object-cover rounded-lg border-2 border-emerald-400 shadow-sm';
+        thumbsEl.appendChild(img);
+      }
+
+      document.getElementById('poseProgress').style.width = '100%';
+      document.getElementById('poseText').textContent = 'กำลังบันทึกข้อมูลใบหน้าลงฐานข้อมูล...';
+
+      try {
+        const res = await window.apiPost('saveFace', { emp_code: code, descriptors: captured });
+        if (res.success) {
+          beep(1100, 200);
+          Swal.fire('สำเร็จ!', res.message, 'success');
+          // อัปเดตข้อมูลในหน่วยความจำทันที
+          const idx = state.users.findIndex(u => u.code === code);
+          if (idx >= 0) {
+            state.users[idx].face_descriptors = captured;
+            state.users[idx].has_face = true;
+          }
+          populateUserSelects();
+          rebuildFaceMatcher();
+        } else {
+          Swal.fire('บันทึกไม่สำเร็จ', res.message, 'error');
+        }
+      } catch (err) {
+        Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+      } finally {
+        state.enrolling = false;
+        btn.disabled = false;
+        document.getElementById('scanBanner').textContent = 'เสร็จสิ้นการลงทะเบียน 5 ท่า';
+      }
+    }
+
+    /* ==================== QR CODE SCANNER ==================== */
+
+    async function startQrScanner() {
+      stopQrScanner();
+      state.qrScanner = new Html5Qrcode('qrReader');
+      try {
+        await state.qrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 230, height: 230 } },
+          onQrSuccess,
+          () => {}
+        );
+      } catch (err) {
+        Swal.fire('เปิดกล้อง QR ไม่ได้', err.message || String(err), 'error');
+      }
+    }
+
+    async function stopQrScanner() {
+      if (state.qrScanner) {
+        try {
+          if (state.qrScanner.isScanning) await state.qrScanner.stop();
+          await state.qrScanner.clear();
+        } catch (e) {}
+        state.qrScanner = null;
+      }
+    }
+
+    async function onQrSuccess(decodedText) {
+      if (state.qrBusy) return;
+      const empCode = document.getElementById('qrUserSelect').value;
+      if (!empCode) {
+        Swal.fire('กรุณาเลือกชื่อบุคลากร', 'เลือกรหัส/ชื่อ-สกุลก่อนสแกน QR Code', 'warning');
+        return;
+      }
+
+      state.qrBusy = true;
+      let token = String(decodedText).trim();
+      try {
+        const parsed = JSON.parse(token);
+        if (parsed.token) token = parsed.token;
+      } catch (e) {}
+
+      try {
+        const res = await window.apiPost('recordAttendance', {
+          emp_code: empCode,
+          type: state.attType,
+          method: 'QR',
+          qr_token: token,
+          lat: state.gps.lat,
+          lng: state.gps.lng,
+          note: 'สแกน QR Code ประจำจุด'
+        });
+        if (res.success) {
+          beep(980, 140);
+          showLastResult(res.record.name, `${res.record.type} • ${res.record.time.slice(0, 5)} น. • ${res.record.status} (QR)`, true);
+          Swal.fire('บันทึกเวลาสำเร็จ', res.message, 'success');
+        } else {
+          beep(280, 260);
+          Swal.fire('QR ไม่ถูกต้อง', res.message, 'error');
+        }
+      } catch (err) {
+        Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+      } finally {
+        setTimeout(() => { state.qrBusy = false; }, 2500);
+      }
+    }
+
+    /* ==================== MODE SWITCHING ==================== */
+
+    async function switchMode(mode) {
+      state.mode = mode;
+      ['face', 'enroll', 'qr'].forEach(m => {
+        const btn = document.getElementById(`tab-${m}`);
+        btn.className = (m === mode)
+          ? 'tab-active py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5'
+          : 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-blue-900 hover:bg-blue-50 transition flex items-center justify-center gap-1.5';
+      });
+
+      const faceSec = document.getElementById('faceSection');
+      const enrollCtrl = document.getElementById('enrollControls');
+      const qrSec = document.getElementById('qrSection');
+      const attBar = document.getElementById('attTypeBar');
+
+      if (mode === 'qr') {
+        stopCamera();
+        faceSec.classList.add('hidden');
+        qrSec.classList.remove('hidden');
+        attBar.classList.remove('hidden');
+        await startQrScanner();
+      } else {
+        await stopQrScanner();
+        qrSec.classList.add('hidden');
+        faceSec.classList.remove('hidden');
+        enrollCtrl.classList.toggle('hidden', mode !== 'enroll');
+        attBar.classList.toggle('hidden', mode === 'enroll');
+        if (!state.stream) await startCamera();
+      }
+    }
+
+    /* ==================== BOOT ==================== */
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('brandLogo').innerHTML = window.APP_CONFIG.LOGO_URL
+        ? `<img src="${window.APP_CONFIG.LOGO_URL}" class="w-full h-full object-contain" />`
+        : window.SPMU_LOGO_SVG;
+
+      setAttType(state.attType);
+      startClock();
+      startGpsWatch();
+      await fetchInitialData();
+
+      const params = new URLSearchParams(window.location.search);
+      const startMode = params.get('mode') || 'face';
+      await switchMode(startMode);
+    });
+  </script>
+</body>
+</html>
