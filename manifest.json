@@ -1,0 +1,20 @@
+{
+	"id": "./index.html",
+	"name": "ระบบลงเวลาและบริหารงานบุคคล | สพม.อุดรธานี",
+	"short_name": "SPMU HR",
+	"description": "ระบบลงเวลาและบริหารงานบุคคล สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี",
+	"lang": "th",
+	"start_url": "./index.html",
+	"scope": "./",
+	"display": "standalone",
+	"background_color": "#F8FAFC",
+	"theme_color": "#F8FAFC",
+	"icons": [
+		{
+			"src": "./icon.svg",
+			"sizes": "any",
+			"type": "image/svg+xml",
+			"purpose": "any maskable"
+		}
+	]
+}
