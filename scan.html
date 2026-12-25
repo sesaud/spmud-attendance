@@ -52,6 +52,18 @@
       color: #0F172A;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
+      min-height: 100dvh;
+      scrollbar-width: none;
+      touch-action: manipulation;
+      overscroll-behavior-x: none;
+    }
+    button, a, [role="button"], .desk-tab, .mob-tab { user-select: none; -webkit-user-select: none; }
+    body::-webkit-scrollbar,
+    html::-webkit-scrollbar,
+    #pwaLoginCard::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
     }
     .pastel-ambient {
       background-image:
@@ -136,15 +148,42 @@
       inset: 0 !important;
       z-index: 60 !important;
       width: 100vw !important;
+      width: 100svw !important;
       height: 100dvh !important;
+      height: 100svh !important;
       max-height: none !important;
+      max-width: none !important;
       aspect-ratio: auto !important;
       border-radius: 0 !important;
       margin: 0 !important;
       background: #020617 !important;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow: hidden !important;
+      touch-action: none;
+    }
+    .cam-fullscreen video,
+    .cam-fullscreen #qrReader,
+    .cam-fullscreen #qrReader > div,
+    .cam-fullscreen #qrReader__scan_region {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+    .cam-fullscreen #faceOverlay {
+      position: absolute !important;
+      inset: 0 !important;
     }
     .cam-fullscreen .fs-only-ctrl { display: flex !important; }
     .fs-only-ctrl { display: none; }
+    .cam-fullscreen-close {
+      display: none;
+    }
+    .cam-fullscreen .cam-fullscreen-close {
+      display: flex !important;
+    }
 
     /* Make QR Reader fill entire frame */
     #qrReader, #qrReader > div, #qrReader__scan_region {
@@ -161,14 +200,200 @@
 
     .pb-safe { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
     .bottom-safe { bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
+    #pwaShell {
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #pwaShell > header {
+      top: env(safe-area-inset-top, 0px);
+    }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; background: rgba(255,255,255,0.6) !important; }
+
+    #softModal {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(56,189,248,0.22), transparent 28rem),
+        rgba(15,23,42,0.68);
+    }
+    #softModalCard {
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 30px 90px rgba(15,23,42,0.38);
+    }
+    #softModalIcon {
+      position: relative;
+      animation: popIn 0.38s cubic-bezier(0.22,1,0.36,1);
+    }
+    #softModalIcon::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 2px solid currentColor;
+      border-radius: 1.25rem;
+      opacity: 0.14;
+      animation: gpsPulse 1.8s ease-out infinite;
+    }
+
+    #pwaLoginScreen {
+      width: 100vw;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+    #pwaLoginScreen > #pwaLoginCard {
+      width: min(32rem, calc(100vw - 3rem));
+      height: auto;
+      min-height: 0;
+      max-height: calc(100dvh - 3rem);
+      overflow: hidden;
+    }
+
+    #faceGuideFrame {
+      width: clamp(190px, 48vw, 256px);
+      height: clamp(244px, 62vw, 320px);
+    }
+    #qrGuideFrame {
+      width: clamp(210px, 68vw, 288px);
+      height: clamp(210px, 68vw, 288px);
+    }
+    .cam-fullscreen #faceGuideFrame {
+      width: min(42vh, 48vw, 300px);
+      height: min(54vh, 72vw, 390px);
+    }
+    .cam-fullscreen #qrGuideFrame {
+      width: min(68vw, 68vh, 360px);
+      height: min(68vw, 68vh, 360px);
+    }
+    @media (max-height: 700px) {
+      #pwaLoginScreen {
+        padding: 0.75rem;
+      }
+      #pwaLoginScreen > #pwaLoginCard {
+        height: auto;
+        min-height: 0;
+        max-height: calc(100dvh - 1.5rem);
+        padding-top: 1.25rem;
+        padding-bottom: 1.25rem;
+      }
+      #pwaLoginLogo {
+        width: 4.25rem;
+        height: 4.25rem;
+      }
+    }
+    #faceCamWrap,
+    #qrCamWrap,
+    #enrollCamWrap {
+      height: clamp(280px, 58vh, 520px);
+      min-height: 0;
+      max-height: calc(100dvh - 12rem);
+      aspect-ratio: auto;
+    }
+    @supports (height: 100svh) {
+      #faceCamWrap,
+      #qrCamWrap,
+      #enrollCamWrap {
+        max-height: calc(100svh - 12rem);
+      }
+    }
+
+    @media (max-width: 640px) {
+      #pwaLoginScreen { padding: 0; min-height: 100dvh; height: 100dvh; overflow: hidden; }
+      #pwaLoginScreen > #pwaLoginCard {
+        width: 100%; min-height: 100dvh; max-width: none;
+        border-radius: 0; display: flex; flex-direction: column;
+        justify-content: center; padding: 1.25rem;
+        height: 100dvh;
+        max-height: none;
+        overflow: hidden;
+      }
+      #pwaLoginScreen button, #pwaLoginScreen a,
+      #pwaShell button, #pwaShell a { min-height: 44px; }
+      #softModal {
+        align-items: flex-end;
+        padding: 0.75rem;
+      }
+      #softModalCard {
+        border-radius: 2rem 2rem 1.25rem 1.25rem;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      }
+      #faceCamWrap,
+      #qrCamWrap,
+      #enrollCamWrap {
+        width: 100%;
+        height: min(58vh, 430px);
+        height: min(58dvh, 430px);
+        max-height: calc(100dvh - 15rem);
+        border-radius: 1.25rem;
+      }
+      @supports (height: 100svh) {
+        #faceCamWrap,
+        #qrCamWrap,
+        #enrollCamWrap {
+          height: min(58svh, 430px);
+          max-height: calc(100svh - 15rem);
+        }
+      }
+      .cam-fullscreen {
+        height: 100svh !important;
+        max-height: none !important;
+      }
+    }
+    @media (orientation: landscape) {
+      #faceCamWrap,
+      #qrCamWrap,
+      #enrollCamWrap {
+        height: min(68vh, 420px);
+        max-height: calc(100dvh - 6rem);
+      }
+      .cam-fullscreen {
+        height: 100dvh !important;
+      }
+      .cam-fullscreen .bottom-5 {
+        bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+    @media (max-height: 520px) {
+      #faceCamWrap,
+      #qrCamWrap,
+      #enrollCamWrap {
+        height: 52vh;
+        max-height: calc(100dvh - 5rem);
+      }
+      .cam-fullscreen {
+        height: 100dvh !important;
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+
+    @media (min-width: 641px) and (max-width: 1024px) {
+      #pwaShell header {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      #pwaShell header nav {
+        gap: 0.25rem;
+      }
+      #pwaShell header nav .desk-tab {
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+      }
+      #view-checkin {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #view-checkin .lg\:col-span-5,
+      #view-checkin .lg\:col-span-7 {
+        grid-column: span 1 / span 1;
+      }
+      #faceCamWrap,
+      #qrCamWrap {
+        height: min(62dvh, 560px);
+        max-height: calc(100dvh - 14rem);
+      }
+    }
   </style>
 </head>
 <body class="pastel-ambient min-h-screen flex flex-col">
 
   <!-- ==================== LOGIN SCREEN (REQUIRED BEFORE CHECK-IN) ==================== -->
   <div id="pwaLoginScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md glass-card rounded-[2rem] p-7 sm:p-9 text-center space-y-6 relative overflow-hidden">
+    <div id="pwaLoginCard" class="w-full max-w-md glass-card rounded-[2rem] p-7 sm:p-9 text-center space-y-6 relative overflow-hidden">
       <div class="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-gradient-to-br from-sky-200/60 to-violet-200/60 blur-2xl"></div>
       <div class="relative z-10 space-y-3">
         <div id="pwaLoginLogo" class="w-20 h-20 mx-auto rounded-3xl bg-white/90 p-2 shadow-soft ring-2 ring-white flex items-center justify-center">
@@ -246,7 +471,7 @@
           <nav class="hidden lg:flex items-center gap-1 pl-2 ml-1 border-l border-slate-200/80">
             <button onclick="switchMainTab('checkin')" data-maintab="checkin" class="desk-tab px-3.5 py-2 rounded-2xl text-xs font-semibold bg-sky-100/90 text-sky-900 transition">ลงเวลา</button>
             <button onclick="switchMainTab('history')" data-maintab="history" class="desk-tab px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition">ประวัติของฉัน</button>
-            <button onclick="switchMainTab('enroll')" data-maintab="enroll" class="admin-only-nav hidden desk-tab px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition">ลงทะเบียนให้บุคลากร</button>
+            <button onclick="switchMainTab('enroll')" data-maintab="enroll" class="desk-tab px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition">ลงทะเบียนใบหน้า</button>
             <a href="index.html" class="px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-white/80 transition flex items-center gap-1.5">
               <i class="fa-solid fa-table-cells-large text-indigo-400"></i>ระบบหลัก
             </a>
@@ -266,7 +491,7 @@
       <div id="view-checkin" class="panel-animate grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
 
         <!-- LEFT COLUMN: Hero Clock + Recent Activity -->
-        <div class="lg:col-span-5 space-y-4 lg:space-y-5">
+        <div id="checkinLeftColumn" class="lg:col-span-5 space-y-4 lg:space-y-5">
           <section class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
             <div class="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-gradient-to-br from-sky-200/50 to-violet-200/50 blur-2xl"></div>
 
@@ -406,7 +631,7 @@
 
               <!-- Soft Face Guide Frame & Animated Laser -->
               <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div class="relative w-56 h-72 sm:w-64 sm:h-80 rounded-[3rem] border-2 border-white/55 shadow-[0_0_0_9999px_rgba(15,23,42,0.28)]">
+                <div id="faceGuideFrame" class="relative rounded-[3rem] border-2 border-white/55 shadow-[0_0_0_9999px_rgba(15,23,42,0.28)]">
                   <span class="absolute -top-0.5 -left-0.5 w-8 h-8 border-t-4 border-l-4 border-sky-300 rounded-tl-3xl"></span>
                   <span class="absolute -top-0.5 -right-0.5 w-8 h-8 border-t-4 border-r-4 border-sky-300 rounded-tr-3xl"></span>
                   <span class="absolute -bottom-0.5 -left-0.5 w-8 h-8 border-b-4 border-l-4 border-emerald-300 rounded-bl-3xl"></span>
@@ -425,6 +650,9 @@
                 <div class="flex items-center gap-2 ml-auto">
                   <button onclick="flipFaceCamera()" title="สลับกล้อง" class="w-10 h-10 rounded-2xl bg-white/85 backdrop-blur text-slate-700 flex items-center justify-center shadow hover:bg-white active:scale-90 transition">
                     <i class="fa-solid fa-camera-rotate"></i>
+                  </button>
+                  <button onclick="closeAllCamFullscreen()" title="ปิดกล้อง" class="cam-fullscreen-close w-10 h-10 rounded-2xl bg-slate-900/70 backdrop-blur text-white items-center justify-center shadow active:scale-90 transition">
+                    <i class="fa-solid fa-xmark"></i>
                   </button>
                   <button id="btnFaceFsInner" onclick="toggleCamFullscreen('face')" title="ขยาย/ย่อหน้าจอ" class="w-10 h-10 rounded-2xl bg-white/85 backdrop-blur text-slate-700 flex items-center justify-center shadow hover:bg-white active:scale-90 transition">
                     <i class="fa-solid fa-expand"></i>
@@ -481,7 +709,7 @@
 
               <!-- Corner Overlay -->
               <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div class="relative w-60 h-60 sm:w-72 sm:h-72 rounded-3xl border border-white/30">
+                <div id="qrGuideFrame" class="relative rounded-3xl border border-white/30">
                   <span class="absolute -top-0.5 -left-0.5 w-9 h-9 border-t-4 border-l-4 border-emerald-300 rounded-tl-2xl"></span>
                   <span class="absolute -top-0.5 -right-0.5 w-9 h-9 border-t-4 border-r-4 border-emerald-300 rounded-tr-2xl"></span>
                   <span class="absolute -bottom-0.5 -left-0.5 w-9 h-9 border-b-4 border-l-4 border-emerald-300 rounded-bl-2xl"></span>
@@ -503,6 +731,9 @@
                 <div class="flex items-center gap-2 ml-auto">
                   <button id="btnTorchInner" onclick="toggleTorch()" class="fs-only-ctrl w-10 h-10 rounded-2xl bg-white/85 backdrop-blur text-slate-700 items-center justify-center shadow active:scale-90 transition">
                     <i class="fa-solid fa-bolt text-slate-500"></i>
+                  </button>
+                  <button onclick="closeAllCamFullscreen()" title="ปิดกล้อง" class="cam-fullscreen-close w-10 h-10 rounded-2xl bg-slate-900/70 backdrop-blur text-white items-center justify-center shadow active:scale-90 transition">
+                    <i class="fa-solid fa-xmark"></i>
                   </button>
                   <button id="btnQrFsInner" onclick="toggleCamFullscreen('qr')" title="ขยาย/ย่อหน้าจอ" class="w-10 h-10 rounded-2xl bg-white/85 backdrop-blur text-slate-700 flex items-center justify-center shadow hover:bg-white active:scale-90 transition">
                     <i class="fa-solid fa-expand"></i>
@@ -625,7 +856,7 @@
 
     <!-- MOBILE BOTTOM NAVIGATION BAR (DYNAMIC COLUMNS BY ROLE) -->
     <nav class="lg:hidden fixed left-4 right-4 bottom-safe z-40">
-      <div id="mobileNavGrid" class="max-w-md mx-auto glass-nav rounded-3xl px-2 py-2 grid grid-cols-3 gap-1">
+      <div id="mobileNavGrid" class="max-w-md mx-auto glass-nav rounded-3xl px-2 py-2 grid grid-cols-4 gap-1">
         <button onclick="switchMainTab('checkin')" data-mobtab="checkin" class="mob-tab flex flex-col items-center justify-center py-2 rounded-2xl bg-sky-100/90 text-sky-700 transition active:scale-95">
           <i class="fa-solid fa-fingerprint text-base"></i>
           <span class="text-[10px] font-semibold mt-1">ลงเวลา</span>
@@ -634,9 +865,9 @@
           <i class="fa-solid fa-clock-rotate-left text-base"></i>
           <span class="text-[10px] font-medium mt-1">ประวัติ</span>
         </button>
-        <button onclick="switchMainTab('enroll')" data-mobtab="enroll" class="admin-only-nav hidden mob-tab flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
+        <button onclick="switchMainTab('enroll')" data-mobtab="enroll" class="mob-tab flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
           <i class="fa-solid fa-user-plus text-base"></i>
-          <span class="text-[10px] font-medium mt-1">ลงทะเบียน</span>
+          <span class="text-[10px] font-medium mt-1">ลงใบหน้า</span>
         </button>
         <a href="index.html" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:text-indigo-600 transition active:scale-95">
           <i class="fa-solid fa-table-cells-large text-base"></i>
@@ -648,7 +879,7 @@
 
   <!-- SOFT MODAL -->
   <div id="softModal" class="hidden fixed inset-0 z-[70] bg-slate-900/25 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="pop-in w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-3xl p-6 text-center shadow-2xl border border-white space-y-4">
+    <div id="softModalCard" class="pop-in w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-[2rem] p-6 text-center shadow-2xl border border-white space-y-4">
       <div id="softModalIcon" class="w-16 h-16 mx-auto rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow-sm">
         <i class="fa-solid fa-check"></i>
       </div>
@@ -701,16 +932,17 @@
       records: [],
       gps: { lat: null, lng: null, status: null, distFromOffice: null },
       map: { instance: null, userMarker: null, officeLayer: null, officeMarker: null },
-      face: { stream: null, facingMode: 'user', modelsLoaded: false, matcher: null, timer: null, streak: { label: '', count: 0 }, cooldown: {} },
+      face: { stream: null, facingMode: 'user', modelsLoaded: false, matcher: null, timer: null, processing: false, generation: 0, streak: { label: '', count: 0 }, cooldown: {} },
       enroll: { stream: null, running: false, targetCode: '', filter: 'all' },
-      qr: { scanner: null, busy: false, torchOn: false },
+      qr: { scanner: null, busy: false, torchOn: false, generation: 0 },
       fullscreenMode: null, // null | 'face' | 'qr'
+      fullscreenHidden: [],
       deferredPrompt: null
     };
 
     /* ==================== PWA ==================== */
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=19').catch(() => {}));
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -752,7 +984,9 @@
       }, 2800);
     }
 
+    let scanResultModalTimer = null;
     function openSoftModal({ ok = true, title, desc, metaLines = [] }) {
+      clearTimeout(scanResultModalTimer);
       const icon = document.getElementById('softModalIcon');
       icon.className = ok
         ? 'w-16 h-16 mx-auto rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow-sm'
@@ -762,8 +996,19 @@
       document.getElementById('softModalDesc').textContent = desc;
       document.getElementById('softModalMeta').innerHTML = metaLines.map(l => `<p>${l}</p>`).join('');
       document.getElementById('softModal').classList.remove('hidden');
+      if (navigator.vibrate) navigator.vibrate(ok ? [80, 50, 120] : [180, 60, 180]);
+      if (/ลงเวลา|คิวอาร์|สแกนใบหน้า|บันทึก/.test(title || '')) {
+        try { stopFaceCamera(); } catch (e) {}
+        try { stopQrScanner(); } catch (e) {}
+      }
+      if (ok) {
+        scanResultModalTimer = setTimeout(closeSoftModal, 5000);
+      }
     }
-    function closeSoftModal() { document.getElementById('softModal').classList.add('hidden'); }
+    function closeSoftModal() {
+      clearTimeout(scanResultModalTimer);
+      document.getElementById('softModal').classList.add('hidden');
+    }
 
     function beep(freq = 880, dur = 110) {
       try {
@@ -779,7 +1024,7 @@
     }
 
     /* ==================== FULLSCREEN CAMERA TOGGLE ==================== */
-    function toggleCamFullscreen(kind) {
+    async function toggleCamFullscreen(kind) {
       const wrapId = kind === 'face' ? 'faceCamWrap' : 'qrCamWrap';
       const innerBtnId = kind === 'face' ? 'btnFaceFsInner' : 'btnQrFsInner';
       const wrap = document.getElementById(wrapId);
@@ -792,10 +1037,34 @@
         innerBtn.innerHTML = '<i class="fa-solid fa-compress"></i>';
         document.body.classList.add('overflow-hidden');
         state.fullscreenMode = kind;
+        const hiddenSelectors = [
+          '#pwaShell > header',
+          '#pwaShell > nav',
+          '#checkinLeftColumn',
+          '#view-checkin .relative.grid.grid-cols-3'
+        ];
+        if (kind === 'face') hiddenSelectors.push('#panel-gps', '#panel-qr');
+        if (kind === 'qr') hiddenSelectors.push('#panel-gps', '#panel-face');
+        state.fullscreenHidden = hiddenSelectors
+          .map(selector => document.querySelector(selector))
+          .filter(Boolean)
+          .map(element => ({ element, wasHidden: element.classList.contains('hidden') }));
+        state.fullscreenHidden.forEach(({ element }) => element.classList.add('hidden'));
+        if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+          try {
+            await document.documentElement.requestFullscreen();
+          } catch (e) {}
+        }
       }
     }
 
     function closeAllCamFullscreen() {
+      if (Array.isArray(state.fullscreenHidden)) {
+        state.fullscreenHidden.forEach(({ element, wasHidden }) => {
+          element.classList.toggle('hidden', wasHidden);
+        });
+      }
+      state.fullscreenHidden = [];
       ['faceCamWrap', 'qrCamWrap'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('cam-fullscreen');
@@ -806,10 +1075,18 @@
       });
       document.body.classList.remove('overflow-hidden');
       state.fullscreenMode = null;
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { document.exitFullscreen(); } catch (e) {}
+      }
     }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.fullscreenMode) closeAllCamFullscreen();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && state.fullscreenMode) {
+        closeAllCamFullscreen();
+      }
     });
 
     /* ==================== AUTHENTICATION (NO SWITCHER, SELF LOGIN ONLY) ==================== */
@@ -946,10 +1223,34 @@
         setTimeout(() => state.map.instance.invalidateSize(), 200);
         return;
       }
+      if (!window.L) {
+        document.getElementById('miniGpsMap').innerHTML =
+          '<div class="h-full flex items-center justify-center text-sm text-slate-500 p-6 text-center">โหลดแผนที่ไม่สำเร็จ กรุณารีเฟรชและตรวจการเชื่อมต่ออินเทอร์เน็ต</div>';
+        return;
+      }
       const lat = state.settings?.office_lat ?? window.APP_CONFIG.DEFAULT_LAT;
       const lng = state.settings?.office_lng ?? window.APP_CONFIG.DEFAULT_LNG;
-      const map = L.map('miniGpsMap', { zoomControl: false, attributionControl: true }).setView([lat, lng], 17);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, attribution: '&copy; OSM &copy; CARTO' }).addTo(map);
+      const map = L.map('miniGpsMap', { zoomControl: true, attributionControl: true }).setView([lat, lng], 18);
+      const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 20,
+        attribution: 'Esri Satellite'
+      });
+      const places = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 20,
+        attribution: 'Esri',
+        pane: 'overlayPane'
+      });
+      const streets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap'
+      });
+      const pastel = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OSM &copy; CARTO'
+      });
+      satellite.addTo(map);
+      places.addTo(map);
+      L.control.layers({ 'ภาพถ่ายดาวเทียม': satellite, 'แผนที่ถนน': streets, 'มินิมอลพาสเทล': pastel }).addTo(map);
       state.map.instance = map;
       drawOfficeBoundaryOnMap();
       if (state.gps.lat !== null) updateUserMarkerOnMap();
@@ -1070,7 +1371,10 @@
           lng: state.gps.lng,
           note: 'ลงเวลาผ่าน PWA (GPS)'
         });
-        if (res.success) {
+        if (res.duplicate) {
+          closeAllCamFullscreen();
+          openSoftModal({ ok: false, title: 'ลงเวลาซ้ำ', desc: res.message });
+        } else if (res.success) {
           handleAttendanceSuccess(res.record);
         } else {
           beep(300, 180);
@@ -1085,6 +1389,8 @@
 
     function handleAttendanceSuccess(record) {
       closeAllCamFullscreen();
+      stopFaceCamera();
+      try { stopQrScanner(); } catch (e) {}
       beep(960, 120);
       openSoftModal({
         ok: true,
@@ -1194,7 +1500,21 @@
     }
 
     async function startFaceCamera() {
+      if (state.mode !== 'face' || state.mainTab !== 'checkin') return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const loader = document.getElementById('faceCamLoader');
+        loader.classList.remove('hidden');
+        document.getElementById('faceLoaderText').textContent =
+          'อุปกรณ์นี้ไม่รองรับกล้องหรือไม่ได้เปิดผ่าน HTTPS กรุณาใช้ https:// หรือ localhost';
+        openSoftModal({
+          ok: false,
+          title: 'ไม่สามารถเปิดกล้องใบหน้า',
+          desc: 'กรุณาใช้เบราว์เซอร์บน HTTPS หรือ localhost และอนุญาตสิทธิ์กล้อง'
+        });
+        return;
+      }
       stopFaceCamera();
+      const requestId = state.face.generation;
       const loader = document.getElementById('faceCamLoader');
       const loaderText = document.getElementById('faceLoaderText');
       loader.classList.remove('hidden');
@@ -1206,25 +1526,39 @@
           video: { facingMode: state.face.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
           audio: false
         });
+        if (requestId !== state.face.generation || state.mode !== 'face' || state.mainTab !== 'checkin') {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
         state.face.stream = stream;
         video.srcObject = stream;
         const mirror = state.face.facingMode === 'user';
         video.classList.toggle('video-mirror', mirror);
         document.getElementById('faceOverlay').classList.toggle('video-mirror', mirror);
         await video.play();
+        if (requestId !== state.face.generation || state.face.stream !== stream) return;
         await ensureFaceModels();
+        if (requestId !== state.face.generation || state.face.stream !== stream) return;
         loader.classList.add('hidden');
         startFaceLoop();
       } catch (err) {
-        loaderText.textContent = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
+        if (requestId === state.face.generation) {
+          stopFaceCamera();
+          loaderText.textContent = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
+        }
       }
     }
 
     function stopFaceCamera() {
+      state.face.generation++;
       if (state.face.timer) { clearInterval(state.face.timer); state.face.timer = null; }
+      state.face.processing = false;
       if (state.face.stream) {
-        state.face.stream.getTracks().forEach(t => t.stop());
+        const stream = state.face.stream;
+        stream.getTracks().forEach(t => t.stop());
         state.face.stream = null;
+        const video = document.getElementById('faceVideo');
+        if (video.srcObject === stream) video.srcObject = null;
       }
     }
 
@@ -1240,7 +1574,8 @@
 
       state.face.timer = setInterval(async () => {
         if (!state.face.modelsLoaded || !state.face.stream || state.mode !== 'face' || state.mainTab !== 'checkin' || !state.user) return;
-        if (video.readyState < 2) return;
+        if (video.readyState < 2 || state.face.processing) return;
+        state.face.processing = true;
 
         canvas.width = video.videoWidth; canvas.height = video.videoHeight;
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
@@ -1250,14 +1585,20 @@
           .withFaceLandmarks()
           .withFaceDescriptor();
 
+        if (!state.face.stream || state.mode !== 'face' || state.mainTab !== 'checkin') {
+          state.face.processing = false;
+          return;
+        }
+
         if (!det) {
           state.face.streak = { label: '', count: 0 };
           hint.textContent = 'วางใบหน้าให้อยู่ในกรอบ มองตรงเพื่อลงเวลาอัตโนมัติ';
+          state.face.processing = false;
           return;
         }
 
         if (state.kioskMode) {
-          if (state.kiosk.busy) return;
+          if (state.kiosk.busy) { state.face.processing = false; return; }
           state.kiosk.busy = true;
           hint.textContent = 'กำลังยืนยันใบหน้ากับระบบ...';
           try {
@@ -1267,9 +1608,13 @@
               lat: state.gps.lat,
               lng: state.gps.lng
             });
-            if (res.success) {
+            if (res.success && !res.duplicate) {
               hint.textContent = `ยืนยันตัวตนแล้ว: ${res.record.name}`;
               handleAttendanceSuccess(res.record);
+            } else if (res.duplicate) {
+              hint.textContent = res.message;
+              closeAllCamFullscreen();
+              openSoftModal({ ok: false, title: 'ลงเวลาซ้ำ', desc: res.message });
             } else {
               hint.textContent = res.message || 'ยืนยันใบหน้าไม่สำเร็จ';
             }
@@ -1277,6 +1622,7 @@
             hint.textContent = 'เชื่อมต่อระบบไม่ได้ กรุณาลองอีกครั้ง';
           } finally {
             window.setTimeout(() => { state.kiosk.busy = false; }, 2500);
+            state.face.processing = false;
           }
           return;
         }
@@ -1284,15 +1630,17 @@
         const myUser = state.users.find(u => u.code === state.user.code);
         if (!myUser || !myUser.face_descriptors || !myUser.face_descriptors.length) {
           hint.textContent = 'คุณยังไม่ได้ลงทะเบียนใบหน้า กรุณาไปลงทะเบียนที่หน้า Dashboard ของตนเอง';
+          state.face.processing = false;
           return;
         }
 
-        if (!state.face.matcher) return;
+        if (!state.face.matcher) { state.face.processing = false; return; }
 
         const match = state.face.matcher.findBestMatch(det.descriptor);
         if (match.label === 'unknown') {
           state.face.streak = { label: '', count: 0 };
           hint.textContent = 'ใบหน้าไม่ตรงกับฐานข้อมูล ลองเพิ่มแสงสว่างและมองตรง';
+          state.face.processing = false;
           return;
         }
 
@@ -1300,6 +1648,7 @@
         if (match.label !== state.user.code) {
           state.face.streak = { label: '', count: 0 };
           hint.textContent = 'ใบหน้านี้ไม่ตรงกับบัญชีที่ล็อกอินอยู่ (ไม่อนุญาตให้ลงชื่อแทนกัน)';
+          state.face.processing = false;
           return;
         }
 
@@ -1310,12 +1659,16 @@
         if (state.face.streak.count >= 2) {
           state.face.streak = { label: '', count: 0 };
           const nowMs = Date.now();
-          if (state.face.cooldown[match.label] && nowMs - state.face.cooldown[match.label] < 15000) return;
+          if (state.face.cooldown[match.label] && nowMs - state.face.cooldown[match.label] < 15000) {
+            state.face.processing = false;
+            return;
+          }
           state.face.cooldown[match.label] = nowMs;
 
           if (state.gps.status && !state.gps.status.inside) {
             closeAllCamFullscreen();
             openSoftModal({ ok: false, title: 'อยู่นอกพื้นที่ทำงาน', desc: state.gps.status.label });
+            state.face.processing = false;
             return;
           }
           const res = await window.apiPost('recordAttendance', {
@@ -1326,38 +1679,69 @@
             lng: state.gps.lng,
             note: 'สแกนใบหน้าผ่าน PWA'
           });
-          if (res.success) handleAttendanceSuccess(res.record);
+          if (res.success && !res.duplicate) handleAttendanceSuccess(res.record);
+          else if (res.duplicate) { closeAllCamFullscreen(); openSoftModal({ ok: false, title: 'ลงเวลาซ้ำ', desc: res.message }); }
           else { closeAllCamFullscreen(); openSoftModal({ ok: false, title: 'บันทึกไม่สำเร็จ', desc: res.message }); }
         }
+        state.face.processing = false;
       }, 650);
     }
 
     /* ==================== QR CODE & TORCH ==================== */
     async function startQrScanner() {
+      if (state.mode !== 'qr' || state.mainTab !== 'checkin') return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        openSoftModal({
+          ok: false,
+          title: 'ไม่สามารถเปิดกล้อง QR',
+          desc: 'กรุณาใช้เบราว์เซอร์บน HTTPS หรือ localhost และอนุญาตสิทธิ์กล้อง'
+        });
+        return;
+      }
       await stopQrScanner();
-      state.qr.scanner = new Html5Qrcode('qrReader');
+      if (state.mode !== 'qr' || state.mainTab !== 'checkin') return;
+
+      const generation = state.qr.generation;
+      let scanner = null;
       try {
-        await state.qr.scanner.start(
+        scanner = new Html5Qrcode('qrReader');
+        state.qr.scanner = scanner;
+        await scanner.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.68); return { width: s, height: s }; } },
           onQrDecoded,
           () => {}
         );
+        if (generation !== state.qr.generation || state.mode !== 'qr' || state.mainTab !== 'checkin') {
+          await stopQrScannerInstance(scanner);
+          if (state.qr.scanner === scanner) state.qr.scanner = null;
+        }
       } catch (err) {
-        showToast('เปิดกล้อง QR ไม่ได้: ' + (err.message || err), 'error');
+        if (scanner) await stopQrScannerInstance(scanner);
+        if (state.qr.scanner === scanner) state.qr.scanner = null;
+        if (generation === state.qr.generation) {
+          showToast('เปิดกล้อง QR ไม่ได้: ' + (err.message || err), 'error');
+        }
       }
     }
 
     async function stopQrScanner() {
+      state.qr.generation++;
       state.qr.torchOn = false;
+      state.qr.busy = false;
       updateTorchUI();
-      if (state.qr.scanner) {
-        try {
-          if (state.qr.scanner.isScanning) await state.qr.scanner.stop();
-          await state.qr.scanner.clear();
-        } catch (e) {}
-        state.qr.scanner = null;
-      }
+      const scanner = state.qr.scanner;
+      state.qr.scanner = null;
+      if (scanner) await stopQrScannerInstance(scanner);
+    }
+
+    async function stopQrScannerInstance(scanner) {
+      try {
+        if (scanner.isScanning) await scanner.stop();
+      } catch (e) {}
+      try {
+        await scanner.clear();
+      } catch (e) {}
     }
 
     async function toggleTorch() {
@@ -1399,7 +1783,7 @@
     }
 
     async function onQrDecoded(decodedText) {
-      if (state.kioskMode || state.qr.busy || !state.user) return;
+      if (state.mode !== 'qr' || state.mainTab !== 'checkin' || state.kioskMode || state.qr.busy || !state.user) return;
       state.qr.busy = true;
       let token = String(decodedText).trim();
       try { const p = JSON.parse(token); if (p.token) token = p.token; } catch (e) {}
@@ -1414,7 +1798,8 @@
           lng: state.gps.lng,
           note: 'สแกน QR ผ่าน PWA'
         });
-        if (res.success) handleAttendanceSuccess(res.record);
+        if (res.success && !res.duplicate) handleAttendanceSuccess(res.record);
+        else if (res.duplicate) { closeAllCamFullscreen(); openSoftModal({ ok: false, title: 'ลงเวลาซ้ำ', desc: res.message }); }
         else { closeAllCamFullscreen(); openSoftModal({ ok: false, title: 'คิวอาร์โค้ดไม่ถูกต้อง', desc: res.message }); }
       } catch (err) {
         showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
@@ -1569,7 +1954,12 @@
       document.getElementById('enrollProgress').style.width = '100%';
       document.getElementById('enrollPoseText').textContent = 'กำลังบันทึกข้อมูลใบหน้า...';
       try {
-        const res = await window.apiPost('saveFace', { emp_code: targetCode, descriptors: captured });
+        const res = await window.apiPost('saveFace', {
+          emp_code: targetCode,
+          descriptors: captured,
+          actor_code: state.user.code,
+          actor_role: state.user.role
+        });
         if (res.success) {
           const idx = state.users.findIndex(u => u.code === targetCode);
           if (idx >= 0) { state.users[idx].face_descriptors = captured; state.users[idx].has_face = true; }
@@ -1656,11 +2046,7 @@
       if (state.kioskMode && tab !== 'checkin') return;
       closeAllCamFullscreen();
       if (tab === 'enroll' && state.user.role !== 'admin') {
-        const qMode = new URLSearchParams(window.location.search).get('mode');
-        if (qMode !== 'enroll') {
-          showToast('กรุณาไปลงทะเบียนใบหน้าผ่านหน้า Dashboard ของตนเอง', 'warn');
-          return;
-        }
+        // ผู้ใช้ทั่วไปลงทะเบียนบัญชีของตนเองเท่านั้น
       }
 
       state.mainTab = tab;
@@ -1699,6 +2085,7 @@
         const [cfgRes, userRes] = await Promise.all(requests);
         if (cfgRes.success) {
           state.settings = cfgRes.settings;
+          if (cfgRes.settings.logo_url) window.APP_CONFIG.LOGO_URL = cfgRes.settings.logo_url;
           document.getElementById('officeShiftBadge').textContent = `${state.settings.work_start_time || '08:30'} - ${state.settings.work_end_time || '16:30'}`;
           drawOfficeBoundaryOnMap();
           evaluateGps();

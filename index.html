@@ -58,6 +58,19 @@
       color: #0F172A;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
+      min-height: 100dvh;
+      scrollbar-width: none;
+      touch-action: manipulation;
+      overscroll-behavior-x: none;
+    }
+    button, a, [role="button"], .nav-btn, .mob-nav-btn { user-select: none; -webkit-user-select: none; }
+    body::-webkit-scrollbar,
+    html::-webkit-scrollbar,
+    #loginCard::-webkit-scrollbar,
+    #pwaLoginCard::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
     }
     /* Ambient Pastel Mesh Background (Matched with scan.html) */
     .pastel-ambient {
@@ -130,6 +143,34 @@
     .pb-safe { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
     .bottom-safe { bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
 
+    #appShell {
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #appShell > header {
+      top: env(safe-area-inset-top, 0px);
+    }
+    #mobileBottomNav {
+      left: max(0.75rem, env(safe-area-inset-left, 0px));
+      right: max(0.75rem, env(safe-area-inset-right, 0px));
+      bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    #mobileBottomNav button,
+    #mobileBottomNav a { min-height: 52px; }
+
+    @media (min-width: 640px) and (max-width: 1024px) {
+      #appShell header {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #appShell header > div {
+        min-width: 0;
+      }
+      #appShell .overflow-x-auto {
+        max-width: 100%;
+      }
+    }
+
     /* Pastel SweetAlert2 Override */
     .swal2-popup {
       border-radius: 1.75rem !important;
@@ -173,60 +214,216 @@
         line-height: 1.6;
       }
     }
+    #loginScreen {
+      width:100%;
+      min-height:100dvh;
+      overflow-x:hidden;
+    }
+    .login-layout {
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      width:100%;
+      min-height:100dvh;
+      background:#f8fafc;
+    }
+    .login-hero {
+      position: relative;
+      min-height: 100dvh;
+      overflow: hidden;
+      color: #fff;
+      background:
+        linear-gradient(90deg, rgba(5,28,77,.78), rgba(5,28,77,.35)),
+        radial-gradient(circle at 50% 55%, rgba(56,189,248,.20), transparent 28%);
+    }
+    .login-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(15,76,145,.72), rgba(15,23,42,.38)),
+        radial-gradient(circle at 75% 20%, rgba(96,165,250,.5), transparent 32%);
+    }
+    .login-hero-brand {
+      position: absolute;
+      z-index: 2;
+      left: 3.5rem;
+      top: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .login-hero-logo {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      border-radius: 14px;
+      background: #fff;
+      padding: 5px;
+      box-shadow: 0 8px 25px rgba(15,23,42,.18);
+    }
+    .login-hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .login-hero-center {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.2rem;
+      padding: 7rem 4rem 3rem;
+      text-align: center;
+    }
+    .login-face-preview {
+      position: relative;
+      width: 280px;
+      height: 330px;
+      border: 14px solid rgba(255,255,255,.94);
+      border-radius: 42px;
+      background: linear-gradient(145deg, #172553, #1b3f78);
+      box-shadow: 0 26px 60px rgba(15,23,42,.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-face-dots { position:absolute; left:20px; top:14px; display:flex; gap:6px; }
+    .login-face-dots span { width:7px; height:7px; border-radius:999px; background:#fb7185; }
+    .login-face-dots span:nth-child(2) { background:#fbbf24; }
+    .login-face-dots span:nth-child(3) { background:#34d399; }
+    .login-face-icon { position:relative; width:132px; height:132px; border-radius:50%; border:2px solid #38bdf8; display:flex; align-items:center; justify-content:center; color:#7dd3fc; font-size:74px; background:rgba(15,23,42,.20); }
+    .login-face-ring { position:absolute; inset:-34px; border:2px solid rgba(56,189,248,.45); border-radius:50%; border-left-color:transparent; border-right-color:transparent; }
+    .login-face-status { position:absolute; left:28px; right:28px; bottom:-18px; min-height:62px; border-radius:16px; background:#10b981; color:#fff; display:flex; align-items:center; gap:10px; padding:10px 14px; text-align:left; font-weight:700; box-shadow:0 14px 28px rgba(5,150,105,.28); }
+    .login-face-status i { width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; }
+    .login-face-status small { font-size:10px; opacity:.85; }
+    .login-hero-copy h2 { margin:0; font-size:2.25rem; line-height:1.05; font-weight:800; }
+    .login-hero-copy h3 { margin:.25rem 0 .75rem; font-size:2.25rem; line-height:1.05; color:#f5a623; font-weight:800; }
+    .login-hero-copy p { margin:0; color:rgba(255,255,255,.82); font-size:.95rem; line-height:1.7; }
+    .login-panel {
+      min-width:0;
+      min-height:100dvh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#fff;
+      padding:2rem;
+    }
+    .login-card {
+      width:100%;
+      max-width:520px;
+      min-height:0;
+      max-height:none;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:2.5rem !important;
+      border-radius:26px !important;
+      text-align:center;
+      border:1px solid rgba(226,232,240,.95);
+      box-shadow:0 24px 60px rgba(15,23,42,.12);
+    }
+    .login-card #loginLogo { width:96px; height:96px; margin-left:auto; margin-right:auto; }
+    .login-card h1 { text-align:center; }
+    .login-card form { margin-top:.25rem; }
+    .login-card form label { text-align:left; }
+    .login-card input { height:48px; min-height:48px; font-size:1rem; }
+    .login-card button { height:48px; min-height:48px; font-size:1rem; }
+    .login-card > div:last-child { width:100%; }
+    #loginScreen .login-card a[href*="scan.html"] {
+      min-height:48px;
+      background:linear-gradient(135deg,#10b981,#059669) !important;
+      border:0 !important;
+      color:#fff !important;
+      box-shadow:0 12px 28px rgba(16,185,129,.24);
+      font-size:1rem;
+    }
+    @media (max-width: 1024px) {
+      .login-layout { display:flex; }
+      .login-hero { display:none !important; }
+      .login-panel { width:100%; background:var(--bg-canvas); padding:1.5rem; }
+      .login-card { max-width:512px; padding:2rem !important; text-align:center; }
+      .login-card #loginLogo { margin-left:auto; margin-right:auto; }
+      .login-card h1 { text-align:center; }
+    }
+    @media (max-width: 639px) {
+      .login-panel {
+        padding:max(1rem, env(safe-area-inset-top, 0px))
+          max(1rem, env(safe-area-inset-right, 0px))
+          max(1rem, env(safe-area-inset-bottom, 0px))
+          max(1rem, env(safe-area-inset-left, 0px));
+      }
+      .login-card { max-width:none; padding:1.5rem !important; }
+    }
   </style>
 </head>
-<body class="pastel-ambient min-h-screen flex flex-col">
+<body class="pastel-ambient min-h-dvh flex flex-col">
 
   <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="loginScreen" class="no-print min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md glass-card rounded-[2rem] p-7 sm:p-9 text-center space-y-6 relative overflow-hidden">
+  <div id="loginScreen" class="no-print min-h-dvh flex items-center justify-center">
+    <div id="loginLayout" class="login-layout w-full min-h-dvh">
+      <section id="loginHero" class="login-hero">
+        <div class="login-hero-brand"><span id="loginHeroLogo" class="login-hero-logo"></span><span>สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี</span></div>
+        <div class="login-hero-center">
+          <div class="login-face-preview">
+            <div class="login-face-dots"><span></span><span></span><span></span></div>
+            <div class="login-face-icon"><i class="fa-solid fa-user"></i><div class="login-face-ring"></div></div>
+            <div class="login-face-status"><i class="fa-solid fa-check"></i><span>พร้อมลงเวลา<br><small>ตรวจสอบใบหน้าและพิกัด GPS</small></span></div>
+          </div>
+          <div class="login-hero-copy">
+            <h2>ลงเวลาปฏิบัติงาน</h2>
+            <h3>ด้วยการสแกนใบหน้า</h3>
+            <p>รวดเร็ว แม่นยำ ไม่ต้องกรอกข้อมูล<br>พร้อมรายงานสรุปและประวัติการลงเวลา</p>
+          </div>
+        </div>
+      </section>
+      <section class="login-panel">
+    <div id="loginCard" class="login-card glass-card rounded-[26px] text-center space-y-5 relative overflow-hidden">
       <div class="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-gradient-to-br from-sky-200/60 to-violet-200/60 blur-2xl"></div>
       <div class="pointer-events-none absolute -bottom-16 -left-16 w-40 h-40 rounded-full bg-gradient-to-br from-emerald-200/45 to-sky-200/45 blur-2xl"></div>
 
       <div class="relative z-10 space-y-4">
-        <div class="w-20 h-20 mx-auto rounded-3xl bg-white/85 p-2 shadow-soft ring-2 ring-white" id="loginLogo"></div>
+        <div class="w-24 h-24 mx-auto rounded-3xl bg-white/85 p-2 shadow-soft ring-2 ring-white" id="loginLogo"></div>
         <div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-100 text-sky-700 text-[11px] font-semibold mb-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>SPMU HR &amp; Attendance
-          </span>
-          <h1 class="text-xl sm:text-2xl font-bold font-display text-slate-800">ระบบลงเวลาและงานบุคคล</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี</p>
+          <h1 class="text-3xl lg:text-4xl font-bold font-display text-slate-800">ยินดีต้อนรับกลับมา</h1>
+          <p class="text-sm text-slate-500 mt-1">เข้าสู่ระบบลงเวลา</p>
         </div>
       </div>
 
       <form onsubmit="handleLogin(event)" class="relative z-10 space-y-4 text-left">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5 ml-1">อีเมลบุคลากรที่ลงทะเบียนในระบบ</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5 ml-1">ชื่อผู้ใช้</label>
           <div class="relative">
-            <i class="fa-regular fa-envelope absolute left-4 top-3.5 text-sky-400"></i>
+            <i class="fa-solid fa-user absolute left-4 top-3.5 text-sky-400"></i>
             <input id="loginEmail" type="email" required placeholder="name@gmail.com หรือ admin@spmu.go.th"
-              class="pastel-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm text-slate-800" />
+              class="pastel-input w-full pl-11 pr-4 py-3 rounded-2xl text-base lg:text-lg text-slate-800" />
           </div>
         </div>
         <button type="submit" id="btnLogin"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-300 via-indigo-200 to-violet-300 text-slate-900 font-bold text-sm shadow-float hover:brightness-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2">
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-400 to-orange-500 text-white font-bold text-base lg:text-lg shadow-lg hover:brightness-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-arrow-right-to-bracket"></i>
           <span>เข้าสู่ระบบ</span>
         </button>
       </form>
 
-      <div class="relative z-10 pt-4 border-t border-slate-200/70 space-y-3">
-        <a href="scan.html"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-sky-50 hover:from-emerald-100/80 hover:to-sky-100/80 border border-emerald-200/70 text-emerald-800 font-semibold text-sm flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
-          <span class="w-7 h-7 rounded-xl bg-white text-emerald-600 flex items-center justify-center shadow-sm"><i class="fa-solid fa-fingerprint text-xs"></i></span>
-          <span>เปิดแอปลงเวลา (GPS / ใบหน้า / QR)</span>
+      <div class="relative z-10 space-y-3">
+        <a href="scan.html" class="w-full min-h-[52px] py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-100 text-sky-700 font-semibold text-base lg:text-lg flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
+          <i class="fa-solid fa-fingerprint"></i><span>เปิดแอปลงเวลา (GPS / ใบหน้า / QR)</span>
         </a>
-        <p class="text-[11px] text-slate-400">พัฒนาระบบโดยกลุ่ม DLICT สพม.อุดรธานี</p>
+        <p class="text-[11px] text-slate-400">พัฒนาระบบโดยกลุ่ม DLICT สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี </p>
+        <p class="text-[11px] text-slate-400"> นายนัสการ วงศ์โอษฐ์ เจ้าหน้าที่คอมพิวเตอร์</p>
       </div>
+      </div>
+      </section>
     </div>
   </div>
 
   <!-- ==================== MAIN APP SHELL ==================== -->
-  <div id="appShell" class="no-print hidden min-h-screen flex flex-col">
+  <div id="appShell" class="no-print hidden min-h-dvh flex flex-col">
 
     <!-- Floating Glass Header -->
     <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
-      <div class="max-w-7xl mx-auto glass-card rounded-3xl px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="max-w-6xl mx-auto glass-card rounded-3xl px-4 py-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div id="navLogo" class="w-10 h-10 rounded-2xl bg-white/90 p-1 shadow-sm ring-1 ring-slate-100 shrink-0"></div>
           <div class="min-w-0">
@@ -275,7 +472,7 @@
       </div>
     </header>
 
-    <div class="flex-1 max-w-7xl w-full mx-auto px-4 pt-2 pb-safe lg:pb-10 flex gap-5">
+    <div class="flex-1 max-w-6xl w-full mx-auto px-4 pt-2 pb-safe lg:pb-10 flex gap-5">
 
       <!-- Desktop Glass Sidebar -->
       <aside id="sidebar" class="hidden lg:flex flex-col w-60 shrink-0">
@@ -319,31 +516,80 @@
         <section id="view-dashboard" class="view-panel panel-animate space-y-4">
 
           <!-- Bento Top Row: Greeting + Quick GPS Actions -->
-          <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden flex flex-col lg:grid lg:grid-cols-12 lg:items-center justify-between gap-4">
             <div class="pointer-events-none absolute -top-12 right-16 w-40 h-40 rounded-full bg-gradient-to-br from-sky-200/45 to-violet-200/45 blur-2xl"></div>
-            <div class="relative z-10 space-y-1">
+            <div class="relative z-10 space-y-1 lg:col-span-7">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-100 text-sky-700 text-[11px] font-medium">
                 <i class="fa-regular fa-calendar"></i>
                 <span id="dashDateLabel">-</span>
               </span>
               <h2 id="dashUserGreeting" class="text-xl sm:text-2xl font-bold font-display text-slate-800">ภาพรวมการปฏิบัติงานวันนี้</h2>
               <p class="text-xs text-slate-500">ติดตามสถานะการลงเวลา การลา และไปราชการแบบเรียลไทม์</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span id="dashRealtimeClock" class="text-2xl sm:text-3xl font-bold tabular-nums text-slate-800">--:--:--</span>
+                <span id="dashGpsStatusCard" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                  <i class="fa-solid fa-location-crosshairs mr-1"></i>กำลังตรวจ GPS
+                </span>
+              </div>
             </div>
 
-            <div class="relative z-10 grid grid-cols-2 sm:flex items-center gap-2.5">
+            <div class="relative z-10 grid grid-cols-2 sm:flex lg:col-span-5 lg:grid lg:grid-cols-2 items-center gap-2.5">
               <button onclick="quickGpsCheckin('เข้า')"
-                class="px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-300 text-slate-900 text-xs sm:text-sm font-bold shadow-float hover:brightness-[1.03] active:scale-[0.98] transition flex items-center justify-center gap-2">
+                class="min-h-[52px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-300 text-slate-900 text-xs sm:text-sm font-bold shadow-float hover:brightness-[1.03] active:scale-[0.98] transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-fingerprint"></i><span>ลงเวลาเข้า (GPS)</span>
               </button>
               <button onclick="quickGpsCheckin('ออก')"
-                class="px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-200 via-indigo-200 to-violet-300 text-slate-900 text-xs sm:text-sm font-bold shadow-soft hover:brightness-[1.03] active:scale-[0.98] transition flex items-center justify-center gap-2">
+                class="min-h-[52px] px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-200 via-indigo-200 to-violet-300 text-slate-900 text-xs sm:text-sm font-bold shadow-soft hover:brightness-[1.03] active:scale-[0.98] transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i><span>ลงเวลาออก (GPS)</span>
               </button>
+              <a href="scan.html?mode=enroll" class="px-4 py-3 rounded-2xl bg-white border border-violet-200 text-violet-700 text-xs sm:text-sm font-bold shadow-soft hover:bg-violet-50 active:scale-[0.98] transition flex items-center justify-center gap-2 col-span-2 sm:col-span-1">
+                <i class="fa-solid fa-camera"></i><span>ลงทะเบียนใบหน้าของฉัน</span>
+              </a>
             </div>
           </div>
 
+          <div id="quickActions" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
+            <button type="button" onclick="showView('leaves')" class="min-h-[52px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-amber-100/80 text-amber-800 font-bold text-xs sm:text-sm">
+              <span class="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center"><i class="fa-regular fa-calendar-plus"></i></span>
+              ยื่นคำขอลา
+            </button>
+            <button type="button" onclick="showView('trips')" class="min-h-[52px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-violet-100/80 text-violet-800 font-bold text-xs sm:text-sm">
+              <span class="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center"><i class="fa-solid fa-briefcase"></i></span>
+              ไปราชการ
+            </button>
+          </div>
+
+          <div id="personalDashboard" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-emerald-50 to-white">
+              <p class="text-xs font-semibold text-emerald-700">ลงงานเดือนนี้</p>
+              <p id="personalPresentDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
+              <p class="text-[11px] text-slate-500">วันปฏิบัติงาน</p>
+            </div>
+            <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-amber-50 to-white">
+              <p class="text-xs font-semibold text-amber-700">มาสาย</p>
+              <p id="personalLateDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
+              <p class="text-[11px] text-slate-500">ครั้งในเดือนนี้</p>
+            </div>
+            <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-sky-50 to-white">
+              <p class="text-xs font-semibold text-sky-700">เข้างานวันนี้</p>
+              <p id="personalInTime" class="text-2xl font-bold text-slate-800 mt-2 tabular-nums">--:--</p>
+            </div>
+            <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-violet-50 to-white">
+              <p class="text-xs font-semibold text-violet-700">ออกงานวันนี้</p>
+              <p id="personalOutTime" class="text-2xl font-bold text-slate-800 mt-2 tabular-nums">--:--</p>
+            </div>
+          </div>
+
+          <div id="upcomingHolidaysCard" class="hidden glass-card rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800"><i class="fa-regular fa-calendar-days text-amber-500 mr-2"></i>วันหยุดประจำปีและวันหยุดที่จะถึง</h3>
+              <span id="holidayCountBadge" class="text-[11px] text-slate-400"></span>
+            </div>
+            <div id="upcomingHolidaysList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </div>
+
           <!-- 5 Pastel Bento KPI Cards -->
-          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+          <div id="adminDashboardAnalytics" class="hidden grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
             <div class="glass-card glass-card-hover rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-emerald-50/85 via-white/80 to-teal-50/70">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-emerald-700">มาปกติ</span>
@@ -391,7 +637,7 @@
           </div>
 
           <!-- Charts Bento Row -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div id="adminChartRow" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="glass-card rounded-3xl p-5 lg:col-span-5 flex flex-col">
               <div class="flex items-center justify-between mb-3">
                 <h3 class="text-sm font-bold text-slate-800">สัดส่วนการมาปฏิบัติงาน</h3>
@@ -416,7 +662,7 @@
           </div>
 
           <!-- Recent Logs Card -->
-          <div class="glass-card rounded-3xl p-5">
+          <div id="recentLogsCard" class="glass-card rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                 <span class="w-7 h-7 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-xs"><i class="fa-solid fa-clock-rotate-left"></i></span>
@@ -424,7 +670,7 @@
               </h3>
               <span class="text-[11px] text-slate-400">10 รายการล่าสุด</span>
             </div>
-            <div class="overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-sm">
                 <thead class="text-[11px] text-slate-500 uppercase tracking-wide bg-slate-50/80">
                   <tr>
@@ -439,6 +685,7 @@
                 <tbody id="recentLogsBody" class="divide-y divide-slate-100/80"></tbody>
               </table>
             </div>
+            <div id="recentLogsMobile" class="md:hidden space-y-2"></div>
           </div>
         </section>
 
@@ -709,6 +956,13 @@
                   <label class="text-xs font-semibold text-slate-600 ml-1">Office Wi-Fi IPs (คั่นด้วยจุลภาค, ตัวเลือกเสริม)</label>
                   <input id="setWifiIps" type="text" placeholder="เช่น 203.150.x.x" class="pastel-input w-full mt-1 rounded-2xl px-3.5 py-2.5 text-sm" />
                 </div>
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-semibold text-slate-600 ml-1">โลโก้ระบบ (URL รูปภาพ PNG/JPG/SVG)</label>
+                  <div class="flex gap-2 mt-1">
+                    <input id="setLogoUrl" type="url" placeholder="./logoสพมai.png" class="pastel-input flex-1 rounded-2xl px-3.5 py-2.5 text-sm" />
+                    <button type="button" onclick="previewLogoUrl()" class="px-4 py-2.5 rounded-2xl bg-sky-100 text-sky-800 text-xs font-bold">ดูตัวอย่าง</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -814,27 +1068,32 @@
   </div>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <div id="pwaInstallBanner" class="no-print hidden fixed left-3 right-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] z-[45]">
+    <div class="max-w-md mx-auto glass-nav rounded-2xl px-3 py-2.5 flex items-center gap-3 shadow-lg">
+      <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-mobile-screen-button"></i></span>
+      <p class="text-xs text-slate-700 flex-1 font-medium">ติดตั้งระบบลงเวลาไว้บนหน้าจอโฮม</p>
+      <button id="btnInstallPwa" type="button" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold min-h-[40px]">ติดตั้ง</button>
+      <button id="btnDismissPwa" type="button" class="w-8 h-8 rounded-xl text-slate-400" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
   <nav id="mobileBottomNav" class="no-print hidden lg:hidden fixed left-4 right-4 bottom-safe z-40">
-    <div class="max-w-md mx-auto glass-nav rounded-3xl px-2 py-2 grid grid-cols-5 gap-1">
+    <div class="max-w-md mx-auto glass-nav rounded-3xl px-2 py-2 grid grid-cols-4 gap-1">
       <button onclick="showView('dashboard')" data-mobview="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-sky-100/90 text-sky-700 transition active:scale-95">
         <i class="fa-solid fa-chart-pie text-sm"></i>
         <span class="text-[10px] font-semibold mt-1">ภาพรวม</span>
       </button>
-      <a href="scan.html" class="flex flex-col items-center justify-center py-2 rounded-2xl text-emerald-600 transition active:scale-95">
-        <i class="fa-solid fa-fingerprint text-sm"></i>
-        <span class="text-[10px] font-medium mt-1">ลงเวลา</span>
-      </a>
       <button onclick="showView('leaves')" data-mobview="leaves" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
         <i class="fa-regular fa-calendar-check text-sm"></i>
-        <span class="text-[10px] font-medium mt-1">ระบบลา</span>
+        <span class="text-[10px] font-medium mt-1">ยื่นคำขอ</span>
       </button>
-      <button onclick="showView('reports')" data-mobview="reports" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
-        <i class="fa-regular fa-file-excel text-sm"></i>
-        <span class="text-[10px] font-medium mt-1">รายงาน</span>
+      <a href="scan.html" class="flex flex-col items-center justify-center py-2 rounded-2xl text-emerald-600 transition active:scale-95">
+        <i class="fa-solid fa-fingerprint text-sm"></i>
+        <span class="text-[10px] font-medium mt-1">ประวัติ</span>
+      </a>
       </button>
       <button onclick="toggleMoreSheet(true)" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
-        <i class="fa-solid fa-ellipsis text-sm"></i>
-        <span class="text-[10px] font-medium mt-1">เพิ่มเติม</span>
+        <i class="fa-solid fa-user text-sm"></i>
+        <span class="text-[10px] font-medium mt-1">โปรไฟล์</span>
       </button>
     </div>
   </nav>
@@ -894,15 +1153,46 @@
       leaflet: { map: null, drawnItems: null, marker: null, circle: null },
       gmap: { map: null, drawingManager: null, marker: null, circle: null, polygon: null },
       polygonCoords: [],
-      gpsMode: 'radius'
+      gpsMode: 'radius',
+      dashboardRequestId: 0,
+      deferredPrompt: null
     };
 
     /* ==================== PWA SERVICE WORKER ==================== */
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=19').catch(() => {});
       });
     }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      app.deferredPrompt = e;
+      if (!window.matchMedia('(display-mode: standalone)').matches) {
+        document.getElementById('pwaInstallBanner').classList.remove('hidden');
+      }
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btnDismissPwa')?.addEventListener('click', () => {
+        document.getElementById('pwaInstallBanner').classList.add('hidden');
+      });
+      document.getElementById('btnInstallPwa')?.addEventListener('click', async () => {
+        if (!app.deferredPrompt) return;
+        app.deferredPrompt.prompt();
+        await app.deferredPrompt.userChoice;
+        app.deferredPrompt = null;
+        document.getElementById('pwaInstallBanner').classList.add('hidden');
+      });
+    });
+
+    function updateRealtimeClock() {
+      const el = document.getElementById('dashRealtimeClock');
+      if (!el) return;
+      const d = new Date();
+      el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+        .map(v => String(v).padStart(2, '0')).join(':');
+    }
+    updateRealtimeClock();
+    setInterval(updateRealtimeClock, 1000);
 
     /* ==================== HELPERS ==================== */
     function todayISO() {
@@ -939,6 +1229,7 @@
         : window.SPMU_LOGO_SVG;
       document.getElementById('loginLogo').innerHTML = html;
       document.getElementById('navLogo').innerHTML = html;
+      if (document.getElementById('loginHeroLogo')) document.getElementById('loginHeroLogo').innerHTML = html;
     }
 
     /* ==================== AUTH ==================== */
@@ -966,7 +1257,32 @@
       }
     }
 
+    function setDashboardRoleVisibility(personalMode) {
+      document.getElementById('personalDashboard').classList.toggle('hidden', !personalMode);
+      document.getElementById('upcomingHolidaysCard').classList.toggle('hidden', !personalMode);
+      document.getElementById('adminDashboardAnalytics').classList.toggle('hidden', personalMode);
+      document.getElementById('adminChartRow').classList.toggle('hidden', personalMode);
+    }
+
+    function clearDashboardData() {
+      ['personalPresentDays', 'personalLateDays', 'kpiNormal', 'kpiLate', 'kpiLeave', 'kpiTrip', 'kpiAbsent']
+        .forEach(id => { document.getElementById(id).textContent = '0'; });
+      ['personalInTime', 'personalOutTime'].forEach(id => {
+        document.getElementById(id).textContent = '--:--';
+      });
+      document.getElementById('dashDateLabel').textContent = '-';
+      document.getElementById('recentLogsBody').innerHTML =
+        '<tr><td colspan="6" class="text-center py-8 text-slate-400 text-xs">กำลังโหลดข้อมูล...</td></tr>';
+      document.getElementById('recentLogsMobile').innerHTML =
+        '<div class="text-center py-8 text-slate-400 text-xs rounded-2xl bg-slate-50/70">กำลังโหลดข้อมูล...</div>';
+      if (app.charts.doughnut) app.charts.doughnut.destroy();
+      if (app.charts.bar) app.charts.bar.destroy();
+      app.charts = { doughnut: null, bar: null };
+    }
+
     function logout() {
+      app.dashboardRequestId++;
+      clearDashboardData();
       localStorage.removeItem('spmu_session_user');
       app.user = null;
       document.getElementById('appShell').classList.add('hidden');
@@ -975,6 +1291,10 @@
     }
 
     async function enterApp(pendingLeaves = 0) {
+      const isAdmin = app.user.role === 'admin';
+      app.dashboardRequestId++;
+      setDashboardRoleVisibility(!isAdmin);
+      clearDashboardData();
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('mobileBottomNav').classList.remove('hidden');
@@ -987,8 +1307,18 @@
         : escHtml(cleanName.slice(0, 2));
       document.getElementById('dashUserGreeting').textContent = `สวัสดี, ${cleanName.split(' ')[0] || app.user.name}`;
 
-      const isAdmin = app.user.role === 'admin';
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      const isStaffLike = app.user.role !== 'admin';
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        if (isStaffLike && ['trips', 'reports', 'users', 'settings'].includes(el.dataset.view)) {
+          el.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(el => {
+        if (isStaffLike && ['reports'].includes(el.dataset.mobview)) el.classList.add('hidden');
+      });
+      const tripLink = document.querySelector('#moreSheet button[onclick*="showView(\'trips\')"]');
+      if (tripLink) tripLink.classList.toggle('hidden', isStaffLike);
 
       updateNotifBadge(pendingLeaves);
       document.getElementById('repDate').value = todayISO();
@@ -1004,6 +1334,10 @@
         const cfg = await window.apiGet('getPublicConfig');
         if (cfg.success) {
           app.settings = cfg.settings;
+          if (cfg.settings.logo_url) {
+            window.APP_CONFIG.LOGO_URL = cfg.settings.logo_url;
+            applyBrandLogos();
+          }
           refreshGpsBadge();
         }
       } catch (e) {}
@@ -1078,12 +1412,17 @@
       if (!app.settings || app.gps.lat === null) return;
       app.gps.status = window.checkGeofenceLocal(app.gps.lat, app.gps.lng, app.settings);
       const el = document.getElementById('dashGpsBadge');
+      const cardStatus = document.getElementById('dashGpsStatusCard');
       if (app.gps.status.inside) {
         el.className = 'hidden sm:flex px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-100/90 text-emerald-800 border border-emerald-200/70 items-center gap-1.5';
         el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escHtml(app.gps.status.label)}</span>`;
+        cardStatus.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold';
+        cardStatus.innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${escHtml(app.gps.status.label)}`;
       } else {
         el.className = 'hidden sm:flex px-3 py-1.5 rounded-full text-[11px] font-semibold bg-orange-100/90 text-orange-800 border border-orange-200/70 items-center gap-1.5';
         el.innerHTML = `<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>${escHtml(app.gps.status.label)}</span>`;
+        cardStatus.className = 'px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-semibold';
+        cardStatus.innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${escHtml(app.gps.status.label)}`;
       }
     }
 
@@ -1102,7 +1441,9 @@
           lng: app.gps.lng,
           note: 'ลงเวลาผ่านหน้า Dashboard'
         });
-        if (res.success) {
+        if (res.duplicate) {
+          Swal.fire('ลงเวลาซ้ำ', res.message, 'warning');
+        } else if (res.success) {
           Swal.fire('ลงเวลาสำเร็จ', res.message, 'success');
           loadDashboard();
         } else {
@@ -1137,10 +1478,34 @@
     };
 
     async function loadDashboard() {
+      if (!app.user) return;
+      const requestId = ++app.dashboardRequestId;
+      const userCode = app.user.code;
+      const userRole = app.user.role;
+      const personalMode = userRole !== 'admin';
+      setDashboardRoleVisibility(personalMode);
       try {
-        const res = await window.apiGet('getDashboardStats', { date: todayISO() });
-        if (!res.success) return;
+        const res = await window.apiGet('getDashboardStats', {
+          date: todayISO(),
+          emp_code: personalMode ? app.user.code : undefined,
+          role: app.user.role
+        });
+        if (requestId !== app.dashboardRequestId || !app.user ||
+            app.user.code !== userCode || app.user.role !== userRole) return;
+        if (!res.success) {
+          showToast(res.message || 'โหลดข้อมูลแดชบอร์ดไม่สำเร็จ', 'error');
+          return;
+        }
         const s = res.summary;
+        if (personalMode && res.personalStats) {
+          document.getElementById('personalPresentDays').textContent = res.personalStats.presentDays;
+          document.getElementById('personalLateDays').textContent = res.personalStats.lateDays;
+          document.getElementById('personalInTime').textContent = res.personalStats.inTime ? res.personalStats.inTime.slice(0, 5) : '--:--';
+          document.getElementById('personalOutTime').textContent = res.personalStats.outTime ? res.personalStats.outTime.slice(0, 5) : '--:--';
+          await renderUpcomingHolidays();
+          if (requestId !== app.dashboardRequestId || !app.user ||
+              app.user.code !== userCode || app.user.role !== userRole) return;
+        }
         document.getElementById('dashDateLabel').textContent =
           `${window.formatThaiDateFull(res.date)}${res.isHoliday ? ` • ${res.holidayName}` : ''}`;
 
@@ -1211,8 +1576,11 @@
         });
 
         const tbody = document.getElementById('recentLogsBody');
-        tbody.innerHTML = res.recentLogs.length
-          ? res.recentLogs.map(r => `
+        const visibleRecentLogs = personalMode
+          ? res.recentLogs.filter(r => String(r.emp_code || '').trim() === String(app.user.code || '').trim())
+          : res.recentLogs;
+        tbody.innerHTML = visibleRecentLogs.length
+          ? visibleRecentLogs.map(r => `
             <tr class="hover:bg-sky-50/40 transition">
               <td class="px-3 py-2.5 font-mono text-xs text-slate-500">${escHtml(r.emp_code)}</td>
               <td class="px-3 py-2.5 font-semibold text-slate-800">${escHtml(r.name)}</td>
@@ -1222,8 +1590,57 @@
               <td class="px-3 py-2.5 text-center">${badgeStatus(r.status)}</td>
             </tr>`).join('')
           : `<tr><td colspan="6" class="text-center py-8 text-slate-400 text-xs">ยังไม่มีรายการลงเวลาวันนี้</td></tr>`;
+        const mobile = document.getElementById('recentLogsMobile');
+        mobile.innerHTML = visibleRecentLogs.length
+          ? visibleRecentLogs.map(r => {
+              const status = String(r.status || '');
+              const color = status === 'มาสาย'
+                ? 'bg-amber-100 text-amber-800'
+                : status === 'ขาด'
+                  ? 'bg-rose-100 text-rose-800'
+                  : 'bg-emerald-100 text-emerald-800';
+              return `
+                <div class="rounded-2xl border border-slate-100 bg-white/80 p-3.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-400">${window.formatThaiDate(res.date)}</p>
+                    <p class="text-sm font-bold text-slate-800 truncate">${escHtml(r.name)}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-lg font-bold tabular-nums text-slate-800">${escHtml(r.type)} ${escHtml(String(r.time).slice(0,5))}</p>
+                    <span class="inline-flex mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${color}">${escHtml(status)}</span>
+                  </div>
+                </div>`;
+            }).join('')
+          : '<div class="text-center py-8 text-slate-400 text-xs rounded-2xl bg-slate-50/70">ยังไม่มีรายการลงเวลาวันนี้</div>';
       } catch (err) {
-        showToast('โหลดข้อมูลแดชบอร์ดไม่สำเร็จ', 'error');
+        if (requestId === app.dashboardRequestId && app.user &&
+            app.user.code === userCode && app.user.role === userRole) {
+          showToast('โหลดข้อมูลแดชบอร์ดไม่สำเร็จ', 'error');
+        }
+      }
+    }
+
+    async function renderUpcomingHolidays() {
+      try {
+        const res = await window.apiGet('getHolidays');
+        if (!res.success) return;
+        const today = todayISO();
+        const upcoming = res.holidays
+          .filter(h => h.date >= today)
+          .slice(0, 6);
+        document.getElementById('holidayCountBadge').textContent = upcoming.length
+          ? `${upcoming.length} วันหยุดที่จะถึง`
+          : 'ไม่มีวันหยุดที่กำลังจะถึง';
+        document.getElementById('upcomingHolidaysList').innerHTML = upcoming.length
+          ? upcoming.map(h => `
+            <div class="rounded-2xl border border-amber-100 bg-amber-50/70 px-3.5 py-3">
+              <p class="text-xs font-bold text-slate-800">${escHtml(h.holiday_name)}</p>
+              <p class="text-[11px] text-amber-700 mt-1">${window.formatThaiDateFull(h.date)}</p>
+            </div>`).join('')
+          : '<p class="text-xs text-slate-400 col-span-full py-2">สามารถวางแผนลางานเพิ่มเติมได้ตามปฏิทินของหน่วยงาน</p>';
+      } catch (err) {
+        document.getElementById('upcomingHolidaysList').innerHTML =
+          '<p class="text-xs text-rose-500">โหลดปฏิทินวันหยุดไม่สำเร็จ</p>';
       }
     }
 
@@ -1494,6 +1911,8 @@
     async function loadReport() {
       const mode = document.getElementById('repMode').value;
       const params = { mode };
+      params.role = app.user.role;
+      if (app.user.role !== 'admin') params.emp_code = app.user.code;
       if (mode === 'daily') params.date = document.getElementById('repDate').value;
       if (mode === 'monthly') params.month = document.getElementById('repMonth').value;
       if (mode === 'yearly') params.year = document.getElementById('repYear').value;
@@ -1505,11 +1924,23 @@
       const thead = document.getElementById('repThead');
       const tbody = document.getElementById('repTbody');
       const isAdmin = app.user.role === 'admin';
+      const visibleRows = isAdmin
+        ? res.rows
+        : res.rows.filter(r => String(r.emp_code || '').trim() === String(app.user.code || '').trim());
+      app.lastReport = { ...res, rows: visibleRows };
 
       if (mode === 'daily') {
+        const visibleSummary = visibleRows.reduce((sum, r) => {
+          if (r.status === 'มาสาย') sum.late++;
+          else if (r.status === 'ลา') sum.leave++;
+          else if (r.status === 'ไปราชการ') sum.trip++;
+          else if (r.status === 'ขาด') sum.absent++;
+          else if (r.status === 'ปกติ') sum.normal++;
+          return sum;
+        }, { normal: 0, late: 0, leave: 0, trip: 0, absent: 0 });
         document.getElementById('repMeta').textContent = res.isHoliday
           ? `วันหยุด: ${res.holidayName}`
-          : `ปกติ ${res.summary.normal} • สาย ${res.summary.late} • ลา ${res.summary.leave} • ไปราชการ ${res.summary.trip} • ขาด ${res.summary.absent}`;
+          : `ปกติ ${visibleSummary.normal} • สาย ${visibleSummary.late} • ลา ${visibleSummary.leave} • ไปราชการ ${visibleSummary.trip} • ขาด ${visibleSummary.absent}`;
         thead.innerHTML = `<tr>
           <th class="text-left px-3 py-2.5 rounded-l-2xl font-semibold">รหัส</th>
           <th class="text-left px-3 py-2.5 font-semibold">ชื่อ-สกุล</th>
@@ -1519,7 +1950,7 @@
           <th class="text-center px-3 py-2.5 font-semibold">สถานะ</th>
           <th class="text-center px-3 py-2.5 rounded-r-2xl font-semibold">${isAdmin ? 'แก้ไข' : 'หมายเหตุ'}</th>
         </tr>`;
-        tbody.innerHTML = res.rows.map(r => `
+        tbody.innerHTML = visibleRows.map(r => `
           <tr class="hover:bg-sky-50/40 transition">
             <td class="px-3 py-2.5 font-mono text-xs text-slate-500">${escHtml(r.emp_code)}</td>
             <td class="px-3 py-2.5"><p class="font-semibold text-slate-800">${escHtml(r.name)}</p><p class="text-[11px] text-slate-400">${escHtml(r.position || '')}</p></td>
@@ -1544,7 +1975,7 @@
           <th class="text-center px-3 py-2.5 font-semibold">ไปราชการ</th>
           <th class="text-center px-3 py-2.5 rounded-r-2xl font-semibold">ขาด</th>
         </tr>`;
-        tbody.innerHTML = res.rows.map(r => `
+        tbody.innerHTML = visibleRows.map(r => `
           <tr class="hover:bg-sky-50/40 transition">
             <td class="px-3 py-2.5 font-mono text-xs text-slate-500">${escHtml(r.emp_code)}</td>
             <td class="px-3 py-2.5 font-semibold text-slate-800">${escHtml(r.name)}</td>
@@ -1768,6 +2199,7 @@
         document.getElementById('setWorkEnd').value = s.work_end_time || '16:30';
         document.getElementById('setQrToken').value = s.qr_secret_token || '';
         document.getElementById('setWifiIps').value = s.office_wifi_ips || '';
+        document.getElementById('setLogoUrl').value = s.logo_url || './logoสพมai.png';
         document.getElementById('setLat').value = s.office_lat ?? window.APP_CONFIG.DEFAULT_LAT;
         document.getElementById('setLng').value = s.office_lng ?? window.APP_CONFIG.DEFAULT_LNG;
         document.getElementById('setRadius').value = s.gps_radius_meters ?? 200;
@@ -1840,7 +2272,12 @@
         s.onerror = () => setupLeafletMap('โหลด Google Maps ไม่สำเร็จ — สลับเป็น Leaflet.js อัตโนมัติ');
         document.head.appendChild(s);
       } else {
-        setupLeafletMap('Leaflet.js + Leaflet.draw (CartoDB Pastel / ดาวเทียม)');
+        if (window.L) {
+          setupLeafletMap('Leaflet.js + Leaflet.draw (CartoDB Pastel / ดาวเทียม)');
+        } else {
+          document.getElementById('mapEngineBadge').textContent = 'โหลดแผนที่ไม่สำเร็จ — ตรวจการเชื่อมต่ออินเทอร์เน็ต';
+          document.getElementById('geoMap').innerHTML = '<div class="h-full flex items-center justify-center text-sm text-slate-500 p-6 text-center">ระบบจะใช้แผนที่สำรอง OpenStreetMap แต่ยังโหลดไลบรารีแผนที่ไม่ได้ กรุณารีเฟรชหรือเชื่อมต่ออินเทอร์เน็ต</div>';
+        }
       }
     }
 
@@ -1915,8 +2352,14 @@
       const pastel = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, attribution: '&copy; OSM &copy; CARTO' });
       const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, attribution: '&copy; OpenStreetMap' });
       const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, attribution: 'Esri Satellite' });
-      pastel.addTo(map);
-      L.control.layers({ 'มินิมอลพาสเทล': pastel, 'แผนที่ถนน': osm, 'ภาพถ่ายดาวเทียม': sat }).addTo(map);
+      const places = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 20,
+        attribution: 'Esri',
+        pane: 'overlayPane'
+      });
+      sat.addTo(map);
+      places.addTo(map);
+      L.control.layers({ 'ภาพถ่ายดาวเทียม': sat, 'แผนที่ถนน': osm, 'มินิมอลพาสเทล': pastel }).addTo(map);
 
       const drawnItems = new L.FeatureGroup();
       map.addLayer(drawnItems);
@@ -2015,6 +2458,14 @@
       showToast('ล้างขอบเขต Polygon แล้ว', 'warn');
     }
 
+    function previewLogoUrl() {
+      const url = document.getElementById('setLogoUrl').value.trim();
+      if (!url) { showToast('กรุณาระบุ URL โลโก้', 'warn'); return; }
+      window.APP_CONFIG.LOGO_URL = url;
+      applyBrandLogos();
+      showToast('แสดงตัวอย่างโลโก้แล้ว');
+    }
+
     function useMyCurrentLocation() {
       if (!navigator.geolocation) { Swal.fire('ไม่รองรับ GPS', '', 'warning'); return; }
       navigator.geolocation.getCurrentPosition(pos => {
@@ -2041,7 +2492,8 @@
         gps_radius_meters: document.getElementById('setRadius').value,
         office_geofence_polygon: app.polygonCoords,
         qr_secret_token: document.getElementById('setQrToken').value,
-        office_wifi_ips: document.getElementById('setWifiIps').value
+        office_wifi_ips: document.getElementById('setWifiIps').value,
+        logo_url: document.getElementById('setLogoUrl').value.trim()
       };
       Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       const res = await window.apiPost('saveSettings', { settings: settingsPayload });
@@ -2052,6 +2504,8 @@
           office_lng: parseFloat(settingsPayload.office_lng),
           gps_radius_meters: parseFloat(settingsPayload.gps_radius_meters)
         };
+        window.APP_CONFIG.LOGO_URL = settingsPayload.logo_url;
+        applyBrandLogos();
         refreshGpsBadge();
         Swal.fire('บันทึกสำเร็จ', res.message, 'success');
       } else { Swal.fire('ผิดพลาด', res.message, 'error'); }

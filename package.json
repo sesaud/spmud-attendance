@@ -1,0 +1,10 @@
+{
+  "name": "spmud-attendance",
+  "private": true,
+  "scripts": {
+    "serve": "npx --yes http-server . -p 8080 -c-1",
+    "clasp:push": "clasp push",
+    "clasp:pull": "clasp pull",
+    "clasp:open": "clasp open"
+  }
+}

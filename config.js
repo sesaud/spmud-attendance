@@ -23,7 +23,7 @@ window.APP_CONFIG = {
   FACE_MATCH_THRESHOLD: 0.48,
 
   // URL โลโก้หน่วยงาน (เว้นว่างเพื่อใช้ตราสัญลักษณ์ SVG ในตัว หรือใส่ลิงก์ PNG)
-  LOGO_URL: ''
+  LOGO_URL: './logoสพมai.png'
 };
 
 /** ตราสัญลักษณ์ SVG สำรองกรณีไม่ระบุ LOGO_URL */

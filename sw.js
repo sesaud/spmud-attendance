@@ -1,5 +1,5 @@
-const CACHE_NAME = 'spmu-pwa-v3';
-const CORE_ASSETS = ['./scan.html', './index.html', './config.js', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'spmu-pwa-v19';
+const CORE_ASSETS = ['./scan.html', './index.html', './config.js', './manifest.json', './icon.svg', './logoสพมai.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

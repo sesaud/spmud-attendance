@@ -65,8 +65,8 @@ function setupDatabase() {
     gps_radius_meters: '200',
     office_geofence_polygon: '[]',
     qr_secret_token: 'SPMU-' + Utilities.getUuid().slice(0, 8).toUpperCase(),
-    face_kiosk_enabled: 'false',
-    office_wifi_ips: ''
+    office_wifi_ips: '',
+    logo_url: './logoสพมai.png'
   };
   const currentSettings = getSettingsMap();
   const settingsSheet = ss.getSheetByName(SHEETS.SETTINGS);
@@ -514,7 +514,7 @@ function apiGetPublicConfig() {
       office_lng: parseFloat(s.office_lng || '102.7932'),
       gps_radius_meters: parseFloat(s.gps_radius_meters || '200'),
       office_geofence_polygon: parseJsonSafe(s.office_geofence_polygon, []),
-      face_kiosk_enabled: String(s.face_kiosk_enabled || 'false').toLowerCase() === 'true'
+      logo_url: s.logo_url || ''
     }
   };
 }
@@ -532,7 +532,8 @@ function apiGetSettings() {
       gps_radius_meters: parseFloat(s.gps_radius_meters || '200'),
       office_geofence_polygon: parseJsonSafe(s.office_geofence_polygon, []),
       qr_secret_token: s.qr_secret_token || '',
-      office_wifi_ips: s.office_wifi_ips || ''
+      office_wifi_ips: s.office_wifi_ips || '',
+      logo_url: s.logo_url || ''
     }
   };
 }
@@ -542,7 +543,8 @@ function apiSaveSettings(payload) {
   const allowedKeys = [
     'work_start_time', 'work_end_time', 'gps_mode',
     'office_lat', 'office_lng', 'gps_radius_meters',
-    'office_geofence_polygon', 'qr_secret_token', 'office_wifi_ips'
+    'office_geofence_polygon', 'qr_secret_token', 'office_wifi_ips',
+    'logo_url'
   ];
   const sh = getSheet(SHEETS.SETTINGS);
   const rows = sh.getDataRange().getValues();
@@ -719,6 +721,11 @@ function apiSaveFace(payload) {
   const code = normalizeCode(payload.emp_code || payload.code);
   const descriptors = payload.descriptors || payload.face_descriptors;
   if (!code) return { success: false, message: 'กรุณาเลือกบุคลากร' };
+  const actorCode = normalizeCode(payload.actor_code);
+  const actorRole = String(payload.actor_role || '').toLowerCase();
+  if (actorRole !== 'admin' && actorCode && actorCode !== code) {
+    return { success: false, message: 'คุณลงทะเบียนใบหน้าได้เฉพาะบัญชีของตนเองเท่านั้น' };
+  }
   if (!Array.isArray(descriptors) || descriptors.length === 0) {
     return { success: false, message: 'ไม่พบข้อมูล Face Descriptor' };
   }
@@ -748,10 +755,6 @@ function apiSaveFace(payload) {
 /* ==================== ATTENDANCE ==================== */
 
 function apiRecordFaceAttendance(payload) {
-  if (String(getSettingsMap().face_kiosk_enabled || 'false').toLowerCase() !== 'true') {
-    return { success: false, message: 'โหมดสแกนใบหน้าแบบ Kiosk ยังไม่ได้เปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ' };
-  }
-
   const descriptor = payload.face_descriptor;
   const type = String(payload.type || '').trim();
   if (!Array.isArray(descriptor) || descriptor.length !== 128 ||
@@ -813,6 +816,7 @@ function apiRecordAttendance(payload) {
   const recordedBy = String(payload.recorded_by || empCode).trim();
 
   if (!empCode) return { success: false, message: 'กรุณาระบุรหัสบุคลากร' };
+  if (!['เข้า', 'ออก'].includes(type)) return { success: false, message: 'ประเภทการลงเวลาไม่ถูกต้อง' };
 
   const users = sheetToObjects(SHEETS.TEACHER);
   const user = users.find(u => normalizeCode(u.code) === empCode);
@@ -837,36 +841,33 @@ function apiRecordAttendance(payload) {
     }
   }
 
-  const today = payload.date ? normalizeDate(payload.date) : nowDate();
-  const currentTime = payload.time ? normalizeTime(payload.time) : nowTime();
+  const today = method === 'MANUAL' && payload.date ? normalizeDate(payload.date) : nowDate();
+  const currentTime = method === 'MANUAL' && payload.time ? normalizeTime(payload.time) : nowTime();
   const ts = `${today} ${currentTime}`;
 
-  // 3. กันกด/สแกนซ้ำภายใน 2 นาที (ยกเว้น MANUAL)
+  // 3. จำกัดการลงเวลาแต่ละประเภทให้ทำได้ครั้งเดียวต่อวัน
   const sh = getSheet(SHEETS.ATTENDANCE);
-  if (method !== 'MANUAL') {
-    const attRows = sheetToObjects(SHEETS.ATTENDANCE);
-    const dup = attRows.find(r =>
-      normalizeDate(r.date) === today &&
-      normalizeCode(r.emp_code) === empCode &&
-      String(r.type) === type &&
-      Math.abs(timeToMinutes(r.time) - timeToMinutes(currentTime)) < 2
-    );
-    if (dup) {
-      return {
-        success: true,
-        duplicate: true,
-        record: {
-          emp_code: empCode,
-          name: user.name,
-          type,
-          date: today,
-          time: normalizeTime(dup.time),
-          status: dup.status,
-          method: dup.method
-        },
-        message: `${user.name} ลงเวลา${type}ไปแล้วเมื่อ ${normalizeTime(dup.time).slice(0, 5)} น.`
-      };
-    }
+  const attRows = sheetToObjects(SHEETS.ATTENDANCE);
+  const dup = attRows.find(r =>
+    normalizeDate(r.date) === today &&
+    normalizeCode(r.emp_code) === empCode &&
+    String(r.type || '').trim() === type
+  );
+  if (dup) {
+    return {
+      success: false,
+      duplicate: true,
+      record: {
+        emp_code: empCode,
+        name: user.name,
+        type,
+        date: today,
+        time: normalizeTime(dup.time),
+        status: dup.status,
+        method: dup.method
+      },
+      message: `${user.name} ลงเวลา${type}วันนี้ไปแล้วเมื่อ ${normalizeTime(dup.time).slice(0, 5)} น.`
+    };
   }
 
   // 4. คำนวณสถานะ ปกติ / มาสาย
@@ -963,7 +964,65 @@ function apiGetAttendance(payload) {
 
 function apiGetDashboardStats(payload) {
   const dateStr = payload.date ? normalizeDate(payload.date) : nowDate();
-  const report = apiGetReports({ mode: 'daily', date: dateStr });
+  const empCode = payload.emp_code ? normalizeCode(payload.emp_code) : '';
+  const caller = empCode
+    ? sheetToObjects(SHEETS.TEACHER).find(u => normalizeCode(u.code) === empCode)
+    : null;
+  const callerRole = caller
+    ? String(caller.role || 'staff').trim().toLowerCase()
+    : String(payload.role || '').trim().toLowerCase();
+  const report = apiGetReports({
+    mode: 'daily',
+    date: dateStr,
+    emp_code: empCode,
+    role: callerRole
+  });
+  const attAll = sheetToObjects(SHEETS.ATTENDANCE);
+  const leavesAll = sheetToObjects(SHEETS.LEAVES).filter(l => l.status === 'อนุมัติ');
+  const tripsAll = sheetToObjects(SHEETS.TRIPS);
+
+  let personalStats = null;
+  if (empCode) {
+    const monthPrefix = dateStr.slice(0, 7);
+    const monthRows = attAll.filter(a =>
+      normalizeCode(a.emp_code) === empCode &&
+      normalizeDate(a.date).slice(0, 7) === monthPrefix
+    );
+    const presentDates = new Set(monthRows.filter(a => a.type === 'เข้า').map(a => normalizeDate(a.date)));
+    const lateDays = new Set(monthRows.filter(a => a.type === 'เข้า' && a.status === 'มาสาย').map(a => normalizeDate(a.date)));
+    let leaveDays = 0;
+    leavesAll.filter(l => normalizeCode(l.emp_code) === empCode).forEach(l => {
+      const start = normalizeDate(l.start_date);
+      const end = normalizeDate(l.end_date);
+      if (start.slice(0, 7) === monthPrefix || end.slice(0, 7) === monthPrefix) {
+        const cursor = new Date(start + 'T12:00:00');
+        const endDate = new Date(end + 'T12:00:00');
+        while (cursor <= endDate) {
+          const ds = Utilities.formatDate(cursor, TZ, 'yyyy-MM-dd');
+          if (ds.slice(0, 7) === monthPrefix) leaveDays++;
+          cursor.setDate(cursor.getDate() + 1);
+        }
+      }
+    });
+    const todayRows = attAll.filter(a =>
+      normalizeCode(a.emp_code) === empCode &&
+      normalizeDate(a.date) === dateStr
+    );
+    personalStats = {
+      month: monthPrefix,
+      presentDays: presentDates.size,
+      lateDays: lateDays.size,
+      leaveDays,
+      tripDays: tripsAll.filter(t =>
+        normalizeCode(t.emp_code) === empCode &&
+        dateStr.slice(0, 7) === monthPrefix &&
+        normalizeDate(t.start_date) <= dateStr &&
+        normalizeDate(t.end_date) >= dateStr
+      ).length,
+      inTime: todayRows.find(a => a.type === 'เข้า') ? normalizeTime(todayRows.find(a => a.type === 'เข้า').time) : '',
+      outTime: todayRows.find(a => a.type === 'ออก') ? normalizeTime(todayRows.find(a => a.type === 'ออก').time) : ''
+    };
+  }
 
   // คำนวณกราฟแท่งย้อนหลัง 7 วัน
   const labels = [];
@@ -972,9 +1031,6 @@ function apiGetDashboardStats(payload) {
   const leaveArr = [];
   const tripArr = [];
 
-  const attAll = sheetToObjects(SHEETS.ATTENDANCE);
-  const leavesAll = sheetToObjects(SHEETS.LEAVES).filter(l => l.status === 'อนุมัติ');
-  const tripsAll = sheetToObjects(SHEETS.TRIPS);
   const baseDate = new Date(dateStr + 'T12:00:00');
 
   for (let i = 6; i >= 0; i--) {
@@ -1003,7 +1059,7 @@ function apiGetDashboardStats(payload) {
   }
 
   const recentLogs = attAll
-    .filter(a => normalizeDate(a.date) === dateStr)
+    .filter(a => normalizeDate(a.date) === dateStr && (!empCode || normalizeCode(a.emp_code) === empCode))
     .map(a => ({
       emp_code: normalizeCode(a.emp_code),
       name: a.name,
@@ -1023,6 +1079,7 @@ function apiGetDashboardStats(payload) {
     holidayName: report.holidayName,
     trend: { labels, present: presentArr, late: lateArr, leave: leaveArr, trip: tripArr },
     recentLogs,
+    personalStats,
     pendingChecker: countPendingLeavesForRole('checker'),
     pendingDirector: countPendingLeavesForRole('director')
   };
@@ -1334,7 +1391,23 @@ function apiDeleteHoliday(payload) {
 
 function apiGetReports(payload) {
   const mode = String(payload.mode || 'daily').toLowerCase(); // daily | monthly | yearly
-  const users = sheetToObjects(SHEETS.TEACHER).filter(u => String(u.status || 'active').toLowerCase() !== 'inactive');
+  const role = String(payload.role || '').trim().toLowerCase();
+  let allUsers = sheetToObjects(SHEETS.TEACHER).filter(u => String(u.status || 'active').toLowerCase() !== 'inactive');
+  const callerCode = normalizeCode(payload.emp_code || '');
+  const callerUser = callerCode
+    ? allUsers.find(u => normalizeCode(u.code) === callerCode)
+    : null;
+  const effectiveRole = callerUser
+    ? String(callerUser.role || 'staff').trim().toLowerCase()
+    : role;
+  const isAdmin = effectiveRole === 'admin';
+  const filterEmp = isAdmin ? '' : callerCode;
+  let users = allUsers;
+  if (filterEmp) {
+    users = users.filter(u => normalizeCode(u.code) === filterEmp);
+  } else if (!isAdmin) {
+    users = [];
+  }
   const attRows = sheetToObjects(SHEETS.ATTENDANCE);
   const leaveRows = sheetToObjects(SHEETS.LEAVES).filter(l => l.status === 'อนุมัติ');
   const tripRows = sheetToObjects(SHEETS.TRIPS);
