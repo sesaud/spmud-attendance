@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spmu-pwa-v19';
+const CACHE_NAME = 'spmu-pwa-v20';
 const CORE_ASSETS = ['./scan.html', './index.html', './config.js', './manifest.json', './icon.svg', './logoสพมai.png'];
 
 self.addEventListener('install', (event) => {

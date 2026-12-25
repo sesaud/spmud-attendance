@@ -330,10 +330,30 @@
           max-height: calc(100svh - 15rem);
         }
       }
+      #view-enroll {
+        margin-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+      }
+      #btnStartEnroll {
+        min-height: 52px;
+      }
       .cam-fullscreen {
         height: 100svh !important;
         max-height: none !important;
       }
+    }
+    #faceIdentitySensor {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.28);
+    }
+    #faceIdentitySensor[data-state="idle"] #faceSensorDot { background: #38BDF8; }
+    #faceIdentitySensor[data-state="checking"] #faceSensorDot { background: #FBBF24; }
+    #faceIdentitySensor[data-state="success"] #faceSensorDot { background: #34D399; }
+    #faceIdentitySensor[data-state="warning"] #faceSensorDot { background: #FB7185; }
+    #faceIdentitySensor[data-state="idle"] #faceSensorDot,
+    #faceIdentitySensor[data-state="checking"] #faceSensorDot,
+    #faceIdentitySensor[data-state="success"] #faceSensorDot,
+    #faceIdentitySensor[data-state="warning"] #faceSensorDot {
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14);
     }
     @media (orientation: landscape) {
       #faceCamWrap,
@@ -660,6 +680,15 @@
                 </div>
               </div>
 
+              <div id="faceIdentitySensor" data-state="idle" role="status" aria-live="polite"
+                class="absolute top-16 left-4 z-20 flex items-center gap-2.5 max-w-[calc(100%-2rem)] rounded-2xl bg-slate-950/75 px-3 py-2 text-white backdrop-blur-md">
+                <span id="faceSensorDot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                <div class="min-w-0">
+                  <p id="faceSensorStatus" class="text-[10px] leading-tight text-white/75">กำลังค้นหาใบหน้า</p>
+                  <p id="faceSensorName" class="hidden text-xs font-bold leading-tight text-emerald-200 truncate"></p>
+                </div>
+              </div>
+
               <!-- Loader Overlay -->
               <div id="faceCamLoader" class="absolute inset-0 z-20 bg-slate-900/75 backdrop-blur-sm text-white flex flex-col items-center justify-center p-4 text-center">
                 <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mb-3">
@@ -942,7 +971,7 @@
 
     /* ==================== PWA ==================== */
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=19').catch(() => {}));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=20').catch(() => {}));
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1488,6 +1517,32 @@
       state.face.matcher = labeled.length ? new faceapi.FaceMatcher(labeled, window.APP_CONFIG.FACE_MATCH_THRESHOLD) : null;
     }
 
+    function setFaceIdentitySensor(status, name = '', tone = 'idle') {
+      const sensor = document.getElementById('faceIdentitySensor');
+      const statusEl = document.getElementById('faceSensorStatus');
+      const nameEl = document.getElementById('faceSensorName');
+      sensor.dataset.state = tone;
+      if (statusEl.textContent !== status) statusEl.textContent = status;
+      if (nameEl.textContent !== name) nameEl.textContent = name;
+      nameEl.classList.toggle('hidden', !name);
+    }
+
+    function drawFaceDetectionSensor(detection, tone = 'checking') {
+      const canvas = document.getElementById('faceOverlay');
+      const context = canvas.getContext('2d');
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      const box = detection && detection.detection && detection.detection.box;
+      if (!box) return;
+
+      const color = tone === 'success' ? '#34D399' : tone === 'warning' ? '#FB7185' : '#38BDF8';
+      context.lineWidth = Math.max(3, canvas.width / 320);
+      context.strokeStyle = color;
+      context.shadowColor = color;
+      context.shadowBlur = 16;
+      context.strokeRect(box.x, box.y, box.width, box.height);
+      context.shadowBlur = 0;
+    }
+
     async function ensureFaceModels() {
       if (state.face.modelsLoaded) return;
       const url = window.APP_CONFIG.FACE_MODEL_URL;
@@ -1506,6 +1561,7 @@
         loader.classList.remove('hidden');
         document.getElementById('faceLoaderText').textContent =
           'อุปกรณ์นี้ไม่รองรับกล้องหรือไม่ได้เปิดผ่าน HTTPS กรุณาใช้ https:// หรือ localhost';
+        setFaceIdentitySensor('อุปกรณ์ไม่รองรับกล้อง', '', 'warning');
         openSoftModal({
           ok: false,
           title: 'ไม่สามารถเปิดกล้องใบหน้า',
@@ -1519,6 +1575,7 @@
       const loaderText = document.getElementById('faceLoaderText');
       loader.classList.remove('hidden');
       loaderText.textContent = 'กำลังเปิดกล้องและโหลดโมเดล AI...';
+      setFaceIdentitySensor('กำลังเริ่มกล้อง');
 
       try {
         const video = document.getElementById('faceVideo');
@@ -1544,6 +1601,7 @@
       } catch (err) {
         if (requestId === state.face.generation) {
           stopFaceCamera();
+          setFaceIdentitySensor('เปิดกล้องไม่สำเร็จ', '', 'warning');
           loaderText.textContent = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
         }
       }
@@ -1592,10 +1650,14 @@
 
         if (!det) {
           state.face.streak = { label: '', count: 0 };
+          setFaceIdentitySensor('กำลังค้นหาใบหน้า', '', 'idle');
           hint.textContent = 'วางใบหน้าให้อยู่ในกรอบ มองตรงเพื่อลงเวลาอัตโนมัติ';
           state.face.processing = false;
           return;
         }
+
+        drawFaceDetectionSensor(det);
+        setFaceIdentitySensor('ตรวจพบใบหน้า • กำลังยืนยัน', '', 'checking');
 
         if (state.kioskMode) {
           if (state.kiosk.busy) { state.face.processing = false; return; }
@@ -1609,16 +1671,23 @@
               lng: state.gps.lng
             });
             if (res.success && !res.duplicate) {
+              drawFaceDetectionSensor(det, 'success');
+              setFaceIdentitySensor('ยืนยันตัวตนแล้ว', res.record.name, 'success');
               hint.textContent = `ยืนยันตัวตนแล้ว: ${res.record.name}`;
               handleAttendanceSuccess(res.record);
             } else if (res.duplicate) {
+              setFaceIdentitySensor('ลงเวลาแล้ววันนี้', '', 'warning');
+              drawFaceDetectionSensor(det, 'warning');
               hint.textContent = res.message;
               closeAllCamFullscreen();
               openSoftModal({ ok: false, title: 'ลงเวลาซ้ำ', desc: res.message });
             } else {
+              setFaceIdentitySensor('ไม่สามารถยืนยันตัวตนได้', '', 'warning');
+              drawFaceDetectionSensor(det, 'warning');
               hint.textContent = res.message || 'ยืนยันใบหน้าไม่สำเร็จ';
             }
           } catch (err) {
+            setFaceIdentitySensor('เชื่อมต่อระบบไม่ได้', '', 'warning');
             hint.textContent = 'เชื่อมต่อระบบไม่ได้ กรุณาลองอีกครั้ง';
           } finally {
             window.setTimeout(() => { state.kiosk.busy = false; }, 2500);
@@ -1629,16 +1698,24 @@
 
         const myUser = state.users.find(u => u.code === state.user.code);
         if (!myUser || !myUser.face_descriptors || !myUser.face_descriptors.length) {
+          setFaceIdentitySensor('ยังไม่ได้ลงทะเบียนใบหน้า', '', 'warning');
+          drawFaceDetectionSensor(det, 'warning');
           hint.textContent = 'คุณยังไม่ได้ลงทะเบียนใบหน้า กรุณาไปลงทะเบียนที่หน้า Dashboard ของตนเอง';
           state.face.processing = false;
           return;
         }
 
-        if (!state.face.matcher) { state.face.processing = false; return; }
+        if (!state.face.matcher) {
+          setFaceIdentitySensor('กำลังเตรียมข้อมูลใบหน้า', '', 'checking');
+          state.face.processing = false;
+          return;
+        }
 
         const match = state.face.matcher.findBestMatch(det.descriptor);
         if (match.label === 'unknown') {
           state.face.streak = { label: '', count: 0 };
+          setFaceIdentitySensor('ไม่พบตัวตนที่ลงทะเบียน', '', 'warning');
+          drawFaceDetectionSensor(det, 'warning');
           hint.textContent = 'ใบหน้าไม่ตรงกับฐานข้อมูล ลองเพิ่มแสงสว่างและมองตรง';
           state.face.processing = false;
           return;
@@ -1647,11 +1724,15 @@
         // บล็อกกรณีสแกนใบหน้าของคนอื่นที่ไม่ตรงกับบัญชีที่ล็อกอินอยู่
         if (match.label !== state.user.code) {
           state.face.streak = { label: '', count: 0 };
+          setFaceIdentitySensor('ใบหน้าไม่ตรงกับบัญชีนี้', '', 'warning');
+          drawFaceDetectionSensor(det, 'warning');
           hint.textContent = 'ใบหน้านี้ไม่ตรงกับบัญชีที่ล็อกอินอยู่ (ไม่อนุญาตให้ลงชื่อแทนกัน)';
           state.face.processing = false;
           return;
         }
 
+        setFaceIdentitySensor('จับคู่กับบัญชีแล้ว', state.user.name, 'success');
+        drawFaceDetectionSensor(det, 'success');
         hint.textContent = `ยืนยันตัวตน: ${state.user.name}...`;
         if (state.face.streak.label === match.label) state.face.streak.count++;
         else state.face.streak = { label: match.label, count: 1 };
