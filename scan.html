@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="SPMU Time" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>ลงเวลาปฏิบัติงาน | สพม.อุดรธานี</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -971,7 +971,7 @@
 
     /* ==================== PWA ==================== */
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=20').catch(() => {}));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=21').catch(() => {}));
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
