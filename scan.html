@@ -959,7 +959,7 @@
       user: null,
       kioskMode: false,
       pendingMode: null,
-      kiosk: { busy: false },
+      kiosk: { busy: false, lastScannedCode: '', absentFrames: 0 },
       users: [],
       settings: null,
       records: [],
@@ -1129,6 +1129,9 @@
       state.users = [];
       state.records = [];
       state.face.matcher = null;
+      state.kiosk.busy = false;
+      state.kiosk.lastScannedCode = '';
+      state.kiosk.absentFrames = 0;
     }
 
     async function handlePwaLogin(e) {
@@ -1445,7 +1448,7 @@
 
     function handleAttendanceSuccess(record) {
       closeAllCamFullscreen();
-      stopFaceCamera();
+      if (!state.kioskMode) stopFaceCamera();
       try { stopQrScanner(); } catch (e) {}
       beep(960, 120);
       openSoftModal({
@@ -1501,7 +1504,7 @@
     function setScanAttType(type) {
       if (!['เข้า', 'ออก'].includes(type)) return;
       const attendance = getTodayAttendanceState();
-      if (type === 'ออก' && (!attendance.hasCheckIn || attendance.hasCheckOut)) {
+      if (!state.kioskMode && type === 'ออก' && (!attendance.hasCheckIn || attendance.hasCheckOut)) {
         showToast(
           attendance.hasCheckOut ? 'วันนี้ลงเวลาออกแล้ว' : 'กรุณาลงเวลาเข้าก่อน',
           'warn'
@@ -1687,6 +1690,13 @@
 
         if (!det) {
           state.face.streak = { label: '', count: 0 };
+          if (state.kioskMode && state.kiosk.lastScannedCode) {
+            state.kiosk.absentFrames++;
+            if (state.kiosk.absentFrames >= 3) {
+              state.kiosk.lastScannedCode = '';
+              state.kiosk.absentFrames = 0;
+            }
+          }
           setFaceIdentitySensor('กำลังค้นหาใบหน้า', '', 'idle');
           hint.textContent = 'วางใบหน้าให้อยู่ในกรอบ มองตรงเพื่อลงเวลาอัตโนมัติ';
           state.face.processing = false;
@@ -1697,8 +1707,13 @@
         setFaceIdentitySensor('ตรวจพบใบหน้า • กำลังยืนยัน', '', 'checking');
 
         if (state.kioskMode) {
-          if (state.kiosk.busy) { state.face.processing = false; return; }
+          if (state.kiosk.busy || state.kiosk.lastScannedCode) {
+            hint.textContent = 'นำใบหน้าออกจากกรอบแล้วสแกนอีกครั้งเพื่อลงเวลา';
+            state.face.processing = false;
+            return;
+          }
           state.kiosk.busy = true;
+          state.kiosk.absentFrames = 0;
           hint.textContent = 'กำลังยืนยันใบหน้ากับระบบ...';
           try {
             const res = await window.apiPost('recordFaceAttendance', {
@@ -1708,11 +1723,13 @@
               lng: state.gps.lng
             });
             if (res.success && !res.duplicate) {
+              state.kiosk.lastScannedCode = res.record.emp_code;
               drawFaceDetectionSensor(det, 'success');
               setFaceIdentitySensor('ยืนยันตัวตนแล้ว', res.record.name, 'success');
               hint.textContent = `ยืนยันตัวตนแล้ว: ${res.record.name}`;
               handleAttendanceSuccess(res.record);
             } else if (res.duplicate) {
+              if (res.record && res.record.emp_code) state.kiosk.lastScannedCode = res.record.emp_code;
               setFaceIdentitySensor('ลงเวลาแล้ววันนี้', '', 'warning');
               drawFaceDetectionSensor(det, 'warning');
               hint.textContent = res.message;
@@ -2144,7 +2161,7 @@
 
     function refreshAttendanceControls() {
       const attendance = getTodayAttendanceState();
-      const canCheckOut = attendance.hasCheckIn && !attendance.hasCheckOut;
+      const canCheckOut = state.kioskMode || (attendance.hasCheckIn && !attendance.hasCheckOut);
       const outHint = document.getElementById('gpsOutHint');
       const outButton = document.getElementById('btnGpsOut');
 
@@ -2153,16 +2170,20 @@
         outButton.setAttribute('aria-disabled', String(!canCheckOut));
         outButton.classList.toggle('opacity-50', !canCheckOut);
         outButton.classList.toggle('cursor-not-allowed', !canCheckOut);
-        outButton.title = canCheckOut
-          ? 'ลงเวลาออกได้หลังจากลงเวลาเข้าแล้ว'
+        outButton.title = state.kioskMode
+          ? 'จุดสแกนจะตรวจสอบสถานะและเลือกเวลาเข้า/ออกให้อัตโนมัติ'
+          : canCheckOut
+            ? 'ลงเวลาออกได้หลังจากลงเวลาเข้าแล้ว'
           : attendance.hasCheckOut
             ? 'วันนี้ลงเวลาออกแล้ว'
             : 'ต้องลงเวลาเข้าก่อนจึงจะลงเวลาออกได้';
       }
 
       if (outHint) {
-        outHint.textContent = canCheckOut
-          ? 'บันทึกเวลาออกด้วย GPS'
+        outHint.textContent = state.kioskMode
+          ? 'ระบบตรวจสอบสถานะเข้า/ออกให้อัตโนมัติ'
+          : canCheckOut
+            ? 'บันทึกเวลาออกด้วย GPS'
           : attendance.hasCheckOut
             ? 'วันนี้ลงเวลาออกแล้ว'
             : 'ลงเวลาเข้าก่อนจึงจะลงเวลาออกได้';
@@ -2173,8 +2194,10 @@
         button.setAttribute('aria-disabled', String(!canCheckOut));
         button.classList.toggle('opacity-50', !canCheckOut);
         button.classList.toggle('cursor-not-allowed', !canCheckOut);
-        button.title = canCheckOut
-          ? 'ลงเวลาออกได้หลังจากลงเวลาเข้าแล้ว'
+        button.title = state.kioskMode
+          ? 'จุดสแกนจะตรวจสอบสถานะและเลือกเวลาเข้า/ออกให้อัตโนมัติ'
+          : canCheckOut
+            ? 'ลงเวลาออกได้หลังจากลงเวลาเข้าแล้ว'
           : attendance.hasCheckOut
             ? 'วันนี้ลงเวลาออกแล้ว'
             : 'ต้องลงเวลาเข้าก่อนจึงจะลงเวลาออกได้';
