@@ -1368,6 +1368,13 @@
       if (document.getElementById('loginHeroLogo')) document.getElementById('loginHeroLogo').innerHTML = html;
     }
 
+    function getScanReturnUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode');
+      if (params.get('return') !== 'scan' || !['gps', 'qr'].includes(mode)) return '';
+      return `scan.html?mode=${mode}`;
+    }
+
     /* ==================== AUTH ==================== */
     async function handleLogin(e) {
       e.preventDefault();
@@ -1389,6 +1396,11 @@
         }
         localStorage.setItem('spmu_session_user', JSON.stringify(res.user));
         localStorage.setItem('spmu_pwa_user', JSON.stringify(res.user));
+        const scanReturnUrl = getScanReturnUrl();
+        if (scanReturnUrl) {
+          window.location.replace(scanReturnUrl);
+          return;
+        }
         enterApp(res.pendingLeaves || 0);
       } catch (err) {
         Swal.fire('เชื่อมต่อไม่ได้', err.message, 'error');
@@ -3007,6 +3019,11 @@
       if (saved) {
         try {
           app.user = JSON.parse(saved);
+          const scanReturnUrl = getScanReturnUrl();
+          if (scanReturnUrl) {
+            window.location.replace(scanReturnUrl);
+            return;
+          }
           enterApp();
         } catch (e) { localStorage.removeItem('spmu_session_user'); }
       }
