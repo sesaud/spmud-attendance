@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>ระบบลงเวลาและบริหารงานบุคคล | สพม.อุดรธานี</title>
+  <title>ระบบลงเวลา| สพม.อุดรธานี</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -157,6 +157,26 @@
     }
     #mobileBottomNav button,
     #mobileBottomNav a { min-height: 52px; }
+
+    @media (max-width: 639px) {
+      #appShell > header { padding: 0.6rem 0.65rem 0.35rem; }
+      #appHeaderCard {
+        background: linear-gradient(110deg, #f97316, #fb923c);
+        border-color: rgba(255, 255, 255, 0.28);
+        box-shadow: 0 8px 20px -8px rgba(234, 88, 12, 0.42);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      #appHeaderCard #navLogo { background: rgba(255, 255, 255, 0.96); }
+      #appHeaderCard .app-header-title { color: #fff; }
+      #appHeaderCard .app-header-subtitle { color: rgba(255, 255, 255, 0.82); }
+      #navNotifButton {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.3);
+        box-shadow: none;
+      }
+    }
 
     @media (min-width: 640px) and (max-width: 1024px) {
       #appShell header {
@@ -395,10 +415,14 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1.5 ml-1">ชื่อผู้ใช้</label>
           <div class="relative">
             <i class="fa-solid fa-user absolute left-4 top-3.5 text-sky-400"></i>
-            <input id="loginEmail" type="email" required placeholder="name@gmail.com หรือ admin@spmu.go.th"
+            <input id="loginEmail" type="email" required autocomplete="username" placeholder="name@gmail.com หรือ admin@spmu.go.th"
               class="pastel-input w-full pl-11 pr-4 py-3 rounded-2xl text-base lg:text-lg text-slate-800" />
           </div>
         </div>
+        <label for="rememberLoginEmail" class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="rememberLoginEmail" type="checkbox" class="w-4 h-4 accent-orange-500 rounded" />
+          <span>จดจำอีเมลบนอุปกรณ์นี้</span>
+        </label>
         <button type="submit" id="btnLogin"
           class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-400 to-orange-500 text-white font-bold text-base lg:text-lg shadow-lg hover:brightness-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-arrow-right-to-bracket"></i>
@@ -423,12 +447,12 @@
 
     <!-- Floating Glass Header -->
     <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
-      <div class="max-w-6xl mx-auto glass-card rounded-3xl px-4 py-2.5 flex items-center justify-between gap-3">
+      <div id="appHeaderCard" class="max-w-6xl mx-auto glass-card rounded-3xl px-4 py-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div id="navLogo" class="w-10 h-10 rounded-2xl bg-white/90 p-1 shadow-sm ring-1 ring-slate-100 shrink-0"></div>
           <div class="min-w-0">
-            <p class="text-sm sm:text-base font-bold font-display text-slate-800 leading-tight truncate">ระบบลงเวลาและงานบุคคล</p>
-            <p class="text-[11px] text-slate-500 truncate">สพม.อุดรธานี • DLICT Workspace</p>
+            <p class="app-header-title text-sm sm:text-base font-bold font-display text-slate-800 leading-tight truncate">ระบบลงเวลาและงานบุคคล</p>
+            <p class="app-header-subtitle text-[11px] text-slate-500 truncate">สพม.อุดรธานี • DLICT Workspace</p>
           </div>
         </div>
 
@@ -445,7 +469,7 @@
 
           <!-- Notification Bell -->
           <div class="relative">
-            <button onclick="toggleNotif()" class="w-9 h-9 rounded-2xl bg-white/85 hover:bg-sky-50 border border-slate-100 text-slate-600 flex items-center justify-center relative shadow-sm transition active:scale-95">
+            <button id="navNotifButton" onclick="toggleNotif()" class="w-9 h-9 rounded-2xl bg-white/85 hover:bg-sky-50 border border-slate-100 text-slate-600 flex items-center justify-center relative shadow-sm transition active:scale-95">
               <i class="fa-regular fa-bell"></i>
               <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-400 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
             </button>
@@ -458,7 +482,7 @@
           </div>
 
           <!-- Profile Capsule -->
-          <div class="flex items-center gap-2 pl-2 border-l border-slate-200/80">
+          <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200/80">
             <div id="navAvatar" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-200 via-indigo-200 to-violet-200 text-slate-800 font-bold text-xs flex items-center justify-center ring-2 ring-white shadow-sm shrink-0"></div>
             <div class="text-left hidden xl:block max-w-[150px]">
               <p id="navUserName" class="text-xs font-semibold text-slate-800 truncate leading-tight"></p>
@@ -468,6 +492,10 @@
               <i class="fa-solid fa-right-from-bracket text-xs"></i>
             </button>
           </div>
+          <button onclick="toggleMoreSheet(true)" type="button" aria-label="เปิดเมนูเพิ่มเติม"
+            class="sm:hidden w-10 h-10 rounded-2xl bg-white/20 text-white border border-white/30 flex items-center justify-center active:scale-95 transition">
+            <i class="fa-solid fa-bars"></i>
+          </button>
         </div>
       </div>
     </header>
@@ -515,37 +543,100 @@
         <!-- ===== VIEW 1: DASHBOARD (BENTO GRID) ===== -->
         <section id="view-dashboard" class="view-panel panel-animate space-y-4">
 
-          <!-- Bento Top Row: Greeting + Quick GPS Actions -->
-          <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden flex flex-col lg:grid lg:grid-cols-12 lg:items-center justify-between gap-4">
-            <div class="pointer-events-none absolute -top-12 right-16 w-40 h-40 rounded-full bg-gradient-to-br from-sky-200/45 to-violet-200/45 blur-2xl"></div>
-            <div class="relative z-10 space-y-1 lg:col-span-7">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-100 text-sky-700 text-[11px] font-medium">
-                <i class="fa-regular fa-calendar"></i>
-                <span id="dashDateLabel">-</span>
-              </span>
-              <h2 id="dashUserGreeting" class="text-xl sm:text-2xl font-bold font-display text-slate-800">ภาพรวมการปฏิบัติงานวันนี้</h2>
-              <p class="text-xs text-slate-500">ติดตามสถานะการลงเวลา การลา และไปราชการแบบเรียลไทม์</p>
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <span id="dashRealtimeClock" class="text-2xl sm:text-3xl font-bold tabular-nums text-slate-800">--:--:--</span>
-                <span id="dashGpsStatusCard" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
-                  <i class="fa-solid fa-location-crosshairs mr-1"></i>กำลังตรวจ GPS
+          <!-- Shared dashboard hero -->
+          <div id="dashboardHomeHero" class="space-y-3">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 flex items-center gap-3.5">
+              <div id="userProfileAvatar" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-orange-200 to-amber-100 text-orange-800 font-bold text-lg flex items-center justify-center ring-2 ring-white shadow-sm shrink-0 overflow-hidden"></div>
+              <div class="min-w-0 flex-1">
+                <p id="userProfileName" class="text-base sm:text-lg font-bold text-slate-800 truncate"></p>
+                <p id="userProfileMeta" class="text-xs text-slate-500 truncate mt-0.5"></p>
+                <span id="userProfileRole" class="inline-flex mt-1 px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 text-[10px] font-semibold"></span>
+              </div>
+              <a href="scan.html?mode=enroll" class="shrink-0 w-10 h-10 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center" title="ลงทะเบียนใบหน้า" aria-label="ลงทะเบียนใบหน้า">
+                <i class="fa-solid fa-camera"></i>
+              </a>
+            </div>
+
+            <div class="rounded-3xl p-4 sm:p-5 text-white bg-gradient-to-br from-orange-400 via-orange-500 to-amber-500 shadow-lg shadow-orange-200/60 relative overflow-hidden">
+              <div class="pointer-events-none absolute -right-8 -top-10 w-36 h-36 rounded-full bg-white/15 blur-2xl"></div>
+              <div class="relative z-10 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-white/85">เวลาปัจจุบัน</p>
+                  <p id="dashRealtimeClock" class="text-4xl sm:text-5xl font-bold font-display tabular-nums tracking-tight leading-tight">--:--:--</p>
+                  <p id="dashDateLabel" class="text-xs sm:text-sm text-white/90 mt-1"></p>
+                </div>
+                <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                  <i class="fa-regular fa-clock text-2xl"></i>
+                </span>
+              </div>
+              <div class="relative z-10 mt-3">
+                <span id="dashGpsStatusCard" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-[11px] font-semibold">
+                  <i class="fa-solid fa-location-crosshairs"></i>กำลังตรวจ GPS
                 </span>
               </div>
             </div>
 
-            <div class="relative z-10 grid grid-cols-2 sm:flex lg:col-span-5 lg:grid lg:grid-cols-2 items-center gap-2.5">
-              <button onclick="quickGpsCheckin('เข้า')"
-                class="min-h-[52px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-300 text-slate-900 text-xs sm:text-sm font-bold shadow-float hover:brightness-[1.03] active:scale-[0.98] transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-fingerprint"></i><span>ลงเวลาเข้า (GPS)</span>
+            <a href="scan.html" class="min-h-[88px] rounded-3xl px-5 py-4 bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200/60 flex items-center justify-between gap-3 active:scale-[0.99] transition">
+              <span class="flex items-center gap-3">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-fingerprint text-2xl"></i></span>
+                <span>
+                  <span class="block text-xl sm:text-2xl font-bold leading-tight">ลงเวลา</span>
+                  <span class="block text-xs text-white/90 mt-1">สแกนใบหน้า • GPS • QR Code</span>
+                </span>
+              </span>
+              <i class="fa-solid fa-chevron-right text-white/80"></i>
+            </a>
+
+            <div id="personalAttendanceStatus" class="grid grid-cols-2 gap-3">
+              <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-emerald-400">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-600">เข้างานวันนี้</p>
+                  <i class="fa-solid fa-arrow-right-to-bracket text-emerald-500"></i>
+                </div>
+                <p id="personalInTime" class="text-2xl font-bold tabular-nums text-slate-800 mt-1">--:--</p>
+                <p id="personalInStatus" class="text-[10px] font-semibold text-slate-400 mt-0.5">ยังไม่ได้ลงเวลา</p>
+              </div>
+              <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-sky-400">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-600">ออกงานวันนี้</p>
+                  <i class="fa-solid fa-arrow-right-from-bracket text-sky-500"></i>
+                </div>
+                <p id="personalOutTime" class="text-2xl font-bold tabular-nums text-slate-800 mt-1">--:--</p>
+                <p id="personalOutStatus" class="text-[10px] font-semibold text-slate-400 mt-0.5">ยังไม่ได้ลงเวลา</p>
+              </div>
+            </div>
+
+            <div id="adminAttendanceStatus" class="hidden grid grid-cols-2 gap-3">
+              <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-emerald-400">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-600">ลงเวลาเข้างานแล้ว</p>
+                  <i class="fa-solid fa-user-check text-emerald-500"></i>
+                </div>
+                <p id="adminCheckinCount" class="text-2xl font-bold tabular-nums text-slate-800 mt-1">0</p>
+                <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">บุคลากรวันนี้</p>
+              </div>
+              <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-rose-400">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-600">ขาด / ยังไม่ลงเวลา</p>
+                  <i class="fa-solid fa-user-clock text-rose-500"></i>
+                </div>
+                <p id="adminNoCheckinCount" class="text-2xl font-bold tabular-nums text-slate-800 mt-1">0</p>
+                <p class="text-[10px] font-semibold text-rose-700 mt-0.5">บุคลากรวันนี้</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <a href="scan.html?mode=face" class="min-h-[76px] glass-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-violet-700 active:scale-95 transition">
+                <i class="fa-solid fa-face-smile text-xl"></i><span class="text-[11px] font-semibold">ใบหน้า</span>
+              </a>
+              <button type="button" onclick="quickDashboardGps()" class="min-h-[76px] glass-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-sky-700 active:scale-95 transition">
+                <i class="fa-solid fa-location-dot text-xl"></i><span class="text-[11px] font-semibold">ลงเวลา GPS</span>
               </button>
-              <button onclick="quickGpsCheckin('ออก')"
-                class="min-h-[52px] px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-200 via-indigo-200 to-violet-300 text-slate-900 text-xs sm:text-sm font-bold shadow-soft hover:brightness-[1.03] active:scale-[0.98] transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i><span>ลงเวลาออก (GPS)</span>
-              </button>
-              <a href="scan.html?mode=enroll" class="px-4 py-3 rounded-2xl bg-white border border-violet-200 text-violet-700 text-xs sm:text-sm font-bold shadow-soft hover:bg-violet-50 active:scale-[0.98] transition flex items-center justify-center gap-2 col-span-2 sm:col-span-1">
-                <i class="fa-solid fa-camera"></i><span>ลงทะเบียนใบหน้าของฉัน</span>
+              <a href="scan.html?mode=qr" class="min-h-[76px] glass-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-emerald-700 active:scale-95 transition">
+                <i class="fa-solid fa-qrcode text-xl"></i><span class="text-[11px] font-semibold">QR Code</span>
               </a>
             </div>
+
           </div>
 
           <div id="quickActions" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
@@ -560,23 +651,43 @@
           </div>
 
           <div id="personalDashboard" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="col-span-full flex flex-wrap items-center justify-between gap-2">
+              <p id="personalStatsRange" class="text-xs font-semibold text-slate-600">สถิติประจำเดือน</p>
+              <div class="inline-flex bg-slate-100/90 p-1 rounded-xl gap-1" role="group" aria-label="ช่วงสถิติส่วนบุคคล">
+                <button type="button" onclick="setPersonalStatsMode('daily')" data-personal-period="daily" class="personal-period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition">วัน</button>
+                <button type="button" onclick="setPersonalStatsMode('monthly')" data-personal-period="monthly" class="personal-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition">เดือน</button>
+                <button type="button" onclick="setPersonalStatsMode('yearly')" data-personal-period="yearly" class="personal-period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition">ปี</button>
+              </div>
+            </div>
             <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-emerald-50 to-white">
-              <p class="text-xs font-semibold text-emerald-700">ลงงานเดือนนี้</p>
+              <p class="text-xs font-semibold text-emerald-700">มาปฏิบัติงาน</p>
               <p id="personalPresentDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
-              <p class="text-[11px] text-slate-500">วันปฏิบัติงาน</p>
+              <p class="text-[11px] text-slate-500">วัน/ครั้ง</p>
             </div>
             <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-amber-50 to-white">
               <p class="text-xs font-semibold text-amber-700">มาสาย</p>
               <p id="personalLateDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
-              <p class="text-[11px] text-slate-500">ครั้งในเดือนนี้</p>
+              <p class="text-[11px] text-slate-500">วัน/ครั้ง</p>
             </div>
             <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-sky-50 to-white">
-              <p class="text-xs font-semibold text-sky-700">เข้างานวันนี้</p>
-              <p id="personalInTime" class="text-2xl font-bold text-slate-800 mt-2 tabular-nums">--:--</p>
+              <p class="text-xs font-semibold text-sky-700">ลา</p>
+              <p id="personalLeaveDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
+              <p class="text-[11px] text-slate-500">วัน/ครั้ง</p>
             </div>
             <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-violet-50 to-white">
-              <p class="text-xs font-semibold text-violet-700">ออกงานวันนี้</p>
-              <p id="personalOutTime" class="text-2xl font-bold text-slate-800 mt-2 tabular-nums">--:--</p>
+              <p class="text-xs font-semibold text-violet-700">ไปราชการ</p>
+              <p id="personalTripDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
+              <p class="text-[11px] text-slate-500">วัน/ครั้ง</p>
+            </div>
+            <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-rose-50 to-white">
+              <p class="text-xs font-semibold text-rose-700">ขาด / ไม่ลงเวลาเข้า</p>
+              <p id="personalAbsentDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
+              <p class="text-[11px] text-slate-500">วัน</p>
+            </div>
+            <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-orange-50 to-white">
+              <p class="text-xs font-semibold text-orange-700">ไม่ลงเวลาออก</p>
+              <p id="personalNoCheckoutDays" class="text-3xl font-bold text-slate-800 mt-1 tabular-nums">0</p>
+              <p class="text-[11px] text-slate-500">วัน</p>
             </div>
           </div>
 
@@ -666,9 +777,13 @@
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                 <span class="w-7 h-7 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-xs"><i class="fa-solid fa-clock-rotate-left"></i></span>
-                รายการลงเวลาล่าสุดวันนี้
+                <span id="adminRecentLogsTitle">รายการลงเวลาล่าสุดวันนี้</span>
+                <span id="personalRecentLogsTitle" class="hidden">ประวัติการลงเวลาของฉัน</span>
               </h3>
-              <span class="text-[11px] text-slate-400">10 รายการล่าสุด</span>
+              <div class="flex items-center gap-2">
+                <a id="personalHistoryLink" href="scan.html?tab=history" class="hidden text-[11px] font-semibold text-orange-600 hover:text-orange-700 whitespace-nowrap">ดูทั้งหมด</a>
+                <span id="adminRecentLogsCount" class="text-[11px] text-slate-400">10 รายการล่าสุด</span>
+              </div>
             </div>
             <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-sm">
@@ -778,12 +893,13 @@
           <div class="glass-card rounded-3xl p-5 sm:p-6">
             <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
               <span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center"><i class="fa-solid fa-briefcase text-xs"></i></span>
-              เพิ่มรายการไปราชการ
+              <span id="tripFormTitle">ยื่นคำขอไปราชการ</span>
             </h3>
             <form onsubmit="submitTripForm(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
               <div>
                 <label class="text-xs font-semibold text-slate-600 ml-1">บุคลากร</label>
                 <select id="trEmp" required class="pastel-input w-full mt-1 rounded-2xl px-3.5 py-2.5 text-sm"></select>
+                <p id="tripSubmitHint" class="text-[11px] text-slate-500 mt-1 ml-1"></p>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-600 ml-1">เรื่อง / โครงการ</label>
@@ -807,7 +923,7 @@
               </div>
               <div class="md:col-span-2 lg:col-span-3 flex justify-end pt-1">
                 <button type="submit" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-200 via-purple-200 to-sky-200 text-slate-900 text-sm font-bold shadow-soft hover:brightness-[1.03] active:scale-[0.98] transition flex items-center gap-2">
-                  <i class="fa-solid fa-plus"></i><span>บันทึกการไปราชการ</span>
+                  <i class="fa-solid fa-paper-plane"></i><span>ส่งคำขอไปราชการ</span>
                 </button>
               </div>
             </form>
@@ -820,6 +936,8 @@
                   <th class="text-left px-3 py-2.5 font-semibold">เรื่อง / สถานที่</th>
                   <th class="text-center px-3 py-2.5 font-semibold">ช่วงวันที่</th>
                   <th class="text-center px-3 py-2.5 font-semibold">เลขที่หนังสือ</th>
+                  <th class="text-center px-3 py-2.5 font-semibold">สถานะ</th>
+                  <th class="text-left px-3 py-2.5 font-semibold">ลำดับผู้อนุมัติ</th>
                   <th class="text-center px-3 py-2.5 rounded-r-2xl font-semibold">จัดการ</th>
                 </tr>
               </thead>
@@ -866,12 +984,19 @@
               <label class="text-xs font-semibold text-slate-600 ml-1 block mb-1">ปี ค.ศ.</label>
               <input id="repYear" type="number" min="2024" max="2035" class="pastel-input rounded-2xl px-3.5 py-2 text-sm w-28" />
             </div>
+            <div id="repEmployeeWrap" class="admin-only hidden min-w-[220px] flex-1">
+              <label for="repEmployeeSearch" class="text-xs font-semibold text-slate-600 ml-1 block mb-1">ค้นหาบุคลากร (Admin)</label>
+              <input id="repEmployeeSearch" list="repEmployeeOptions" oninput="renderReport()" type="search"
+                placeholder="ชื่อ-สกุล หรือรหัสบุคลากร" class="pastel-input w-full rounded-2xl px-3.5 py-2 text-sm" />
+              <datalist id="repEmployeeOptions"></datalist>
+            </div>
             <button onclick="loadReport()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-200 to-violet-200 text-slate-900 text-sm font-bold shadow-sm hover:brightness-[1.02] active:scale-95 transition flex items-center gap-1.5">
               <i class="fa-solid fa-magnifying-glass text-xs"></i><span>แสดงรายงาน</span>
             </button>
             <span id="repMeta" class="text-xs text-slate-600 bg-sky-50/90 border border-sky-100 px-3 py-1.5 rounded-full font-medium ml-auto"></span>
           </div>
 
+          <div id="repSummary" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2"></div>
           <div class="glass-card rounded-3xl p-5 overflow-x-auto">
             <table class="w-full text-sm">
               <thead id="repThead" class="text-[11px] text-slate-500 bg-slate-50/80"></thead>
@@ -1086,11 +1211,10 @@
         <i class="fa-regular fa-calendar-check text-sm"></i>
         <span class="text-[10px] font-medium mt-1">ยื่นคำขอ</span>
       </button>
-      <a href="scan.html" class="flex flex-col items-center justify-center py-2 rounded-2xl text-emerald-600 transition active:scale-95">
-        <i class="fa-solid fa-fingerprint text-sm"></i>
+      <a href="scan.html?tab=history" class="flex flex-col items-center justify-center py-2 rounded-2xl text-emerald-600 transition active:scale-95">
+        <i class="fa-solid fa-clock-rotate-left text-sm"></i>
         <span class="text-[10px] font-medium mt-1">ประวัติ</span>
       </a>
-      </button>
       <button onclick="toggleMoreSheet(true)" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
         <i class="fa-solid fa-user text-sm"></i>
         <span class="text-[10px] font-medium mt-1">โปรไฟล์</span>
@@ -1147,6 +1271,10 @@
       settings: null,
       holidays: [],
       lastReport: null,
+      reportData: null,
+      reportRequestId: 0,
+      personalStatsMode: 'monthly',
+      personalStatsRequestId: 0,
       gps: { lat: null, lng: null, status: null },
       charts: { doughnut: null, bar: null },
       mapEngine: null,
@@ -1155,6 +1283,7 @@
       polygonCoords: [],
       gpsMode: 'radius',
       dashboardRequestId: 0,
+      dashboardHolidayLabel: '',
       deferredPrompt: null
     };
 
@@ -1185,11 +1314,18 @@
     });
 
     function updateRealtimeClock() {
-      const el = document.getElementById('dashRealtimeClock');
-      if (!el) return;
       const d = new Date();
-      el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+      const time = [d.getHours(), d.getMinutes(), d.getSeconds()]
         .map(v => String(v).padStart(2, '0')).join(':');
+      document.getElementById('dashRealtimeClock').textContent = time;
+      const date = new Intl.DateTimeFormat('th-TH', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(d);
+      document.getElementById('dashDateLabel').textContent =
+        `${date}${app.dashboardHolidayLabel || ''}`;
     }
     updateRealtimeClock();
     setInterval(updateRealtimeClock, 1000);
@@ -1246,6 +1382,11 @@
           return;
         }
         app.user = res.user;
+        if (document.getElementById('rememberLoginEmail').checked) {
+          localStorage.setItem('spmu_remembered_email', email.toLowerCase());
+        } else {
+          localStorage.removeItem('spmu_remembered_email');
+        }
         localStorage.setItem('spmu_session_user', JSON.stringify(res.user));
         localStorage.setItem('spmu_pwa_user', JSON.stringify(res.user));
         enterApp(res.pendingLeaves || 0);
@@ -1258,23 +1399,48 @@
     }
 
     function setDashboardRoleVisibility(personalMode) {
+      document.getElementById('dashboardHomeHero').classList.remove('hidden');
+      document.getElementById('personalAttendanceStatus').classList.toggle('hidden', !personalMode);
+      document.getElementById('adminAttendanceStatus').classList.toggle('hidden', personalMode);
+      document.getElementById('quickActions').classList.toggle('hidden', personalMode);
       document.getElementById('personalDashboard').classList.toggle('hidden', !personalMode);
       document.getElementById('upcomingHolidaysCard').classList.toggle('hidden', !personalMode);
       document.getElementById('adminDashboardAnalytics').classList.toggle('hidden', personalMode);
       document.getElementById('adminChartRow').classList.toggle('hidden', personalMode);
+      document.getElementById('adminRecentLogsTitle').classList.toggle('hidden', personalMode);
+      document.getElementById('personalRecentLogsTitle').classList.toggle('hidden', !personalMode);
+      document.getElementById('personalHistoryLink').classList.toggle('hidden', !personalMode);
+      document.getElementById('adminRecentLogsCount').classList.toggle('hidden', personalMode);
     }
 
     function clearDashboardData() {
-      ['personalPresentDays', 'personalLateDays', 'kpiNormal', 'kpiLate', 'kpiLeave', 'kpiTrip', 'kpiAbsent']
+      app.personalStatsRequestId++;
+      app.reportRequestId++;
+      ['personalPresentDays', 'personalLateDays', 'personalLeaveDays', 'personalTripDays',
+        'personalAbsentDays', 'personalNoCheckoutDays', 'adminCheckinCount', 'adminNoCheckinCount',
+        'kpiNormal', 'kpiLate', 'kpiLeave', 'kpiTrip', 'kpiAbsent']
         .forEach(id => { document.getElementById(id).textContent = '0'; });
       ['personalInTime', 'personalOutTime'].forEach(id => {
         document.getElementById(id).textContent = '--:--';
       });
-      document.getElementById('dashDateLabel').textContent = '-';
+      ['personalInStatus', 'personalOutStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = 'ยังไม่ได้ลงเวลา';
+        el.className = 'text-[10px] font-semibold text-slate-400 mt-0.5';
+      });
+      document.getElementById('personalStatsRange').textContent = 'สถิติประจำเดือน';
+      app.dashboardHolidayLabel = '';
+      updateRealtimeClock();
       document.getElementById('recentLogsBody').innerHTML =
         '<tr><td colspan="6" class="text-center py-8 text-slate-400 text-xs">กำลังโหลดข้อมูล...</td></tr>';
       document.getElementById('recentLogsMobile').innerHTML =
         '<div class="text-center py-8 text-slate-400 text-xs rounded-2xl bg-slate-50/70">กำลังโหลดข้อมูล...</div>';
+      app.reportData = null;
+      app.lastReport = null;
+      document.getElementById('repEmployeeSearch').value = '';
+      document.getElementById('repThead').innerHTML = '';
+      document.getElementById('repTbody').innerHTML = '';
+      document.getElementById('repSummary').innerHTML = '';
       if (app.charts.doughnut) app.charts.doughnut.destroy();
       if (app.charts.bar) app.charts.bar.destroy();
       app.charts = { doughnut: null, bar: null };
@@ -1300,17 +1466,32 @@
       document.getElementById('mobileBottomNav').classList.remove('hidden');
 
       document.getElementById('navUserName').textContent = app.user.name;
-      document.getElementById('navUserRole').textContent = app.user.role;
+      document.getElementById('navUserRole').textContent = app.user.role === 'deputy'
+        ? 'รอง ผอ.เขต'
+        : app.user.role;
       const cleanName = String(app.user.name || '').replace(/^(นาย|นางสาว|นาง|ดร\.|ว่าที่ ร\.ต\.)\s*/, '');
+      const profileAvatar = document.getElementById('userProfileAvatar');
+      profileAvatar.innerHTML = app.user.photo_url
+        ? `<img src="${escHtml(app.user.photo_url)}" alt="รูปโปรไฟล์ ${escHtml(app.user.name)}" class="w-full h-full object-cover" />`
+        : escHtml(cleanName.slice(0, 2));
+      document.getElementById('userProfileName').textContent = app.user.name || '';
+      document.getElementById('userProfileMeta').textContent =
+        app.user.image || app.user.group || 'บุคลากร สพม.อุดรธานี';
+      const roleLabels = {
+        staff: 'บุคลากร',
+        checker: 'ผู้ตรวจสอบ',
+        deputy: 'รอง ผอ.เขต',
+        director: 'ผอ.เขต',
+        admin: 'ผู้ดูแลระบบ'
+      };
+      document.getElementById('userProfileRole').textContent = roleLabels[app.user.role] || app.user.role;
       document.getElementById('navAvatar').innerHTML = app.user.photo_url
         ? `<img src="${escHtml(app.user.photo_url)}" class="w-full h-full object-cover rounded-2xl" />`
         : escHtml(cleanName.slice(0, 2));
-      document.getElementById('dashUserGreeting').textContent = `สวัสดี, ${cleanName.split(' ')[0] || app.user.name}`;
-
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
       const isStaffLike = app.user.role !== 'admin';
       document.querySelectorAll('.nav-btn').forEach(el => {
-        if (isStaffLike && ['trips', 'reports', 'users', 'settings'].includes(el.dataset.view)) {
+        if (isStaffLike && ['reports', 'users', 'settings'].includes(el.dataset.view)) {
           el.classList.add('hidden');
         }
       });
@@ -1318,7 +1499,7 @@
         if (isStaffLike && ['reports'].includes(el.dataset.mobview)) el.classList.add('hidden');
       });
       const tripLink = document.querySelector('#moreSheet button[onclick*="showView(\'trips\')"]');
-      if (tripLink) tripLink.classList.toggle('hidden', isStaffLike);
+      if (tripLink) tripLink.classList.remove('hidden');
 
       updateNotifBadge(pendingLeaves);
       document.getElementById('repDate').value = todayISO();
@@ -1392,20 +1573,28 @@
 
     /* ==================== GPS & QUICK CHECK-IN ==================== */
     function startGpsWatch() {
-      if (!navigator.geolocation) return;
+      if (!navigator.geolocation) {
+        showGpsUnavailable();
+        return;
+      }
       navigator.geolocation.watchPosition(
         pos => {
           app.gps.lat = pos.coords.latitude;
           app.gps.lng = pos.coords.longitude;
           refreshGpsBadge();
         },
-        () => {
-          const el = document.getElementById('dashGpsBadge');
-          el.className = 'hidden sm:flex px-3 py-1.5 rounded-full text-[11px] font-semibold bg-orange-100/90 text-orange-800 border border-orange-200/70 items-center gap-1.5';
-          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>กรุณาเปิด GPS</span>';
-        },
+        showGpsUnavailable,
         { enableHighAccuracy: true, maximumAge: 5000 }
       );
+    }
+
+    function showGpsUnavailable() {
+      const el = document.getElementById('dashGpsBadge');
+      el.className = 'hidden sm:flex px-3 py-1.5 rounded-full text-[11px] font-semibold bg-orange-100/90 text-orange-800 border border-orange-200/70 items-center gap-1.5';
+      el.innerHTML = '<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>กรุณาเปิด GPS</span>';
+      const cardStatus = document.getElementById('dashGpsStatusCard');
+      cardStatus.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-[11px] font-semibold';
+      cardStatus.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i>กรุณาเปิด GPS';
     }
 
     function refreshGpsBadge() {
@@ -1413,20 +1602,31 @@
       app.gps.status = window.checkGeofenceLocal(app.gps.lat, app.gps.lng, app.settings);
       const el = document.getElementById('dashGpsBadge');
       const cardStatus = document.getElementById('dashGpsStatusCard');
+      const locationLabel = app.gps.status.label;
       if (app.gps.status.inside) {
         el.className = 'hidden sm:flex px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-100/90 text-emerald-800 border border-emerald-200/70 items-center gap-1.5';
         el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escHtml(app.gps.status.label)}</span>`;
-        cardStatus.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold';
-        cardStatus.innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${escHtml(app.gps.status.label)}`;
       } else {
         el.className = 'hidden sm:flex px-3 py-1.5 rounded-full text-[11px] font-semibold bg-orange-100/90 text-orange-800 border border-orange-200/70 items-center gap-1.5';
         el.innerHTML = `<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>${escHtml(app.gps.status.label)}</span>`;
-        cardStatus.className = 'px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-semibold';
-        cardStatus.innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${escHtml(app.gps.status.label)}`;
       }
+      cardStatus.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-[11px] font-semibold';
+      cardStatus.innerHTML = `<i class="fa-solid fa-location-dot"></i>${escHtml(locationLabel)}`;
     }
 
     async function quickGpsCheckin(type) {
+      if (type === 'ออก') {
+        const checkInTime = document.getElementById('personalInTime').textContent;
+        const checkOutTime = document.getElementById('personalOutTime').textContent;
+        if (checkInTime === '--:--') {
+          Swal.fire('กรุณาลงเวลาเข้าก่อน', 'ต้องลงเวลาเข้างานก่อน จึงจะสามารถลงเวลาออกได้', 'warning');
+          return;
+        }
+        if (checkOutTime !== '--:--') {
+          Swal.fire('ลงเวลาออกแล้ววันนี้', 'วันนี้คุณลงเวลาออกงานเรียบร้อยแล้ว', 'info');
+          return;
+        }
+      }
       if (app.gps.lat === null) {
         Swal.fire('ไม่พบตำแหน่ง GPS', 'กรุณาเปิดสิทธิ์ตำแหน่งที่ตั้ง (Location) ในเบราว์เซอร์', 'warning');
         return;
@@ -1452,6 +1652,18 @@
       } catch (err) {
         Swal.fire('ผิดพลาด', err.message, 'error');
       }
+    }
+
+    function quickDashboardGps() {
+      if (app.user && app.user.role === 'admin') {
+        window.location.href = 'scan.html?mode=gps';
+        return;
+      }
+      const checkedIn = document.getElementById('personalInTime').textContent !== '--:--';
+      const checkedOut = document.getElementById('personalOutTime').textContent !== '--:--';
+      if (!checkedIn) return quickGpsCheckin('เข้า');
+      if (!checkedOut) return quickGpsCheckin('ออก');
+      Swal.fire('ลงเวลาครบแล้ว', 'วันนี้คุณลงเวลาเข้าและออกงานเรียบร้อยแล้ว', 'info');
     }
 
     /* ==================== DASHBOARD & PASTEL CHART.JS ==================== */
@@ -1497,17 +1709,31 @@
           return;
         }
         const s = res.summary;
+        if (app.user.role === 'admin') {
+          document.getElementById('adminCheckinCount').textContent =
+            Number(s.normal || 0) + Number(s.late || 0);
+          document.getElementById('adminNoCheckinCount').textContent = Number(s.absent || 0);
+        }
         if (personalMode && res.personalStats) {
-          document.getElementById('personalPresentDays').textContent = res.personalStats.presentDays;
-          document.getElementById('personalLateDays').textContent = res.personalStats.lateDays;
-          document.getElementById('personalInTime').textContent = res.personalStats.inTime ? res.personalStats.inTime.slice(0, 5) : '--:--';
-          document.getElementById('personalOutTime').textContent = res.personalStats.outTime ? res.personalStats.outTime.slice(0, 5) : '--:--';
+          const inTime = res.personalStats.inTime || '';
+          const outTime = res.personalStats.outTime || '';
+          document.getElementById('personalInTime').textContent = inTime ? inTime.slice(0, 5) : '--:--';
+          document.getElementById('personalOutTime').textContent = outTime ? outTime.slice(0, 5) : '--:--';
+          const inStatus = document.getElementById('personalInStatus');
+          const outStatus = document.getElementById('personalOutStatus');
+          inStatus.textContent = inTime ? 'ลงเวลาเข้าแล้ว' : 'ยังไม่ได้ลงเวลาเข้า';
+          inStatus.className = `text-[10px] font-semibold mt-0.5 ${inTime ? 'text-emerald-700' : 'text-slate-400'}`;
+          outStatus.textContent = outTime ? 'ลงเวลาออกแล้ว' : 'ยังไม่ได้ลงเวลาออก';
+          outStatus.className = `text-[10px] font-semibold mt-0.5 ${outTime ? 'text-sky-700' : 'text-slate-400'}`;
+          await loadPersonalPeriodStats(requestId, userCode, userRole);
+          if (requestId !== app.dashboardRequestId || !app.user ||
+              app.user.code !== userCode || app.user.role !== userRole) return;
           await renderUpcomingHolidays();
           if (requestId !== app.dashboardRequestId || !app.user ||
               app.user.code !== userCode || app.user.role !== userRole) return;
         }
-        document.getElementById('dashDateLabel').textContent =
-          `${window.formatThaiDateFull(res.date)}${res.isHoliday ? ` • ${res.holidayName}` : ''}`;
+        app.dashboardHolidayLabel = res.isHoliday ? ` • ${res.holidayName}` : '';
+        updateRealtimeClock();
 
         document.getElementById('kpiNormal').textContent = s.normal;
         document.getElementById('kpiLate').textContent = s.late;
@@ -1616,6 +1842,72 @@
         if (requestId === app.dashboardRequestId && app.user &&
             app.user.code === userCode && app.user.role === userRole) {
           showToast('โหลดข้อมูลแดชบอร์ดไม่สำเร็จ', 'error');
+        }
+      }
+    }
+
+    function setPersonalStatsMode(mode) {
+      if (!['daily', 'monthly', 'yearly'].includes(mode)) return;
+      app.personalStatsMode = mode;
+      document.querySelectorAll('.personal-period-btn').forEach(button => {
+        const active = button.dataset.personalPeriod === mode;
+        button.className = active
+          ? 'personal-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition'
+          : 'personal-period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition';
+      });
+      loadPersonalPeriodStats();
+    }
+
+    async function loadPersonalPeriodStats(dashboardRequestId = app.dashboardRequestId, userCode = app.user && app.user.code, userRole = app.user && app.user.role) {
+      if (!app.user || userRole === 'admin') return;
+      const requestId = ++app.personalStatsRequestId;
+      const mode = app.personalStatsMode;
+      const params = { mode, emp_code: userCode, role: userRole };
+      if (mode === 'daily') params.date = todayISO();
+      if (mode === 'monthly') params.month = todayISO().slice(0, 7);
+      if (mode === 'yearly') params.year = todayISO().slice(0, 4);
+
+      try {
+        const res = await window.apiGet('getReports', params);
+        if (requestId !== app.personalStatsRequestId ||
+            dashboardRequestId !== app.dashboardRequestId ||
+            !app.user || app.user.code !== userCode || app.user.role !== userRole) return;
+        if (!res.success) throw new Error(res.message || 'โหลดสถิติส่วนบุคคลไม่สำเร็จ');
+        const row = (res.rows || []).find(item => String(item.emp_code || '').trim() === String(userCode || '').trim());
+        const counts = { present: 0, late: 0, leave: 0, trip: 0, absent: 0, noCheckout: 0 };
+        if (row && mode === 'daily') {
+          if (row.status === 'ปกติ') counts.present = 1;
+          if (row.status === 'มาสาย') counts.late = 1;
+          if (row.status === 'ลา') counts.leave = 1;
+          if (row.status === 'ไปราชการ') counts.trip = 1;
+          if (row.status === 'ขาด') counts.absent = 1;
+          if (row.checkout_status === 'ไม่ลงเวลาออก') counts.noCheckout = 1;
+        } else if (row) {
+          counts.present = Number(row.normal || 0) + Number(row.late || 0);
+          counts.late = Number(row.late || 0);
+          counts.leave = Number(row.leave || 0);
+          counts.trip = Number(row.trip || 0);
+          counts.absent = Number(row.absent || 0);
+          counts.noCheckout = Number(row.not_checked_out || 0);
+        }
+
+        document.getElementById('personalPresentDays').textContent = counts.present;
+        document.getElementById('personalLateDays').textContent = counts.late;
+        document.getElementById('personalLeaveDays').textContent = counts.leave;
+        document.getElementById('personalTripDays').textContent = counts.trip;
+        document.getElementById('personalAbsentDays').textContent = counts.absent;
+        document.getElementById('personalNoCheckoutDays').textContent = counts.noCheckout;
+        const range = mode === 'daily'
+          ? `สถิติวันที่ ${window.formatThaiDate(res.date)}`
+          : mode === 'monthly'
+            ? `สถิติเดือน ${res.start_date.slice(0, 7)}`
+            : `สถิติปี ${res.start_date.slice(0, 4)}`;
+        document.getElementById('personalStatsRange').textContent = range;
+      } catch (err) {
+        if (requestId === app.personalStatsRequestId &&
+            dashboardRequestId === app.dashboardRequestId &&
+            app.user && app.user.code === userCode && app.user.role === userRole) {
+          showToast(err.message || 'โหลดสถิติส่วนบุคคลไม่สำเร็จ', 'error');
         }
       }
     }
@@ -1844,14 +2136,59 @@
 
     /* ==================== OFFICIAL TRIPS ==================== */
     async function loadTripsView() {
+      if (!app.user) return;
       const sel = document.getElementById('trEmp');
-      sel.innerHTML = app.users.map(u => `<option value="${escHtml(u.code)}">${escHtml(u.code)} - ${escHtml(u.name)}</option>`).join('');
-      if (app.user) sel.value = app.user.code;
+      const isAdmin = app.user.role === 'admin';
+      const selectableUsers = isAdmin
+        ? app.users
+        : app.users.filter(u => String(u.code) === String(app.user.code));
+      const tripUsers = selectableUsers.length ? selectableUsers : [app.user];
+      sel.innerHTML = tripUsers.map(u => `<option value="${escHtml(u.code)}">${escHtml(u.code)} - ${escHtml(u.name)}</option>`).join('');
+      sel.value = isAdmin && app.users.some(u => String(u.code) === String(app.user.code))
+        ? app.user.code
+        : tripUsers[0].code;
+      sel.disabled = !isAdmin;
+      document.getElementById('tripFormTitle').textContent = isAdmin ? 'เพิ่มคำขอไปราชการ' : 'ยื่นคำขอไปราชการของตนเอง';
+      document.getElementById('tripSubmitHint').textContent = isAdmin
+        ? 'ผู้ดูแลระบบสามารถยื่นคำขอแทนบุคลากรได้'
+        : 'คำขอจะส่งตามลำดับ ผู้ตรวจสอบ → รอง ผอ.เขต → ผอ.เขต';
 
-      const res = await window.apiGet('getTrips');
-      if (!res.success) return;
+      const res = await window.apiGet('getTrips', { actor_code: app.user.code });
+      if (!res.success) {
+        showToast(res.message || 'โหลดรายการไปราชการไม่สำเร็จ', 'error');
+        return;
+      }
       app.trips = res.trips;
-      document.getElementById('tripsTableBody').innerHTML = app.trips.length ? app.trips.map(t => `
+      document.getElementById('tripsTableBody').innerHTML = app.trips.length ? app.trips.map(t => {
+        const role = app.user.role;
+        const status = t.status || 'อนุมัติ';
+        let actions = '';
+        if ((role === 'checker' || role === 'admin') && status === 'รอตรวจสอบ') {
+          actions += `<button onclick="processTrip('${escAttr(t.trip_id)}','checker','approve')" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">รับรอง</button>
+            <button onclick="processTrip('${escAttr(t.trip_id)}','checker','reject')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">ไม่ผ่าน</button>`;
+        }
+        if ((role === 'deputy' || role === 'admin') && status === 'รอรอง ผอ.เขตอนุมัติ') {
+          actions += `<button onclick="processTrip('${escAttr(t.trip_id)}','deputy','approve')" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">อนุมัติ</button>
+            <button onclick="processTrip('${escAttr(t.trip_id)}','deputy','reject')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">ไม่อนุมัติ</button>`;
+        }
+        if ((role === 'director' || role === 'admin') && status === 'รอ ผอ.เขตอนุมัติ') {
+          actions += `<button onclick="processTrip('${escAttr(t.trip_id)}','director','approve')" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">อนุมัติ</button>
+            <button onclick="processTrip('${escAttr(t.trip_id)}','director','reject')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">ไม่อนุมัติ</button>`;
+        }
+        if (role === 'admin' || (String(app.user.code) === String(t.emp_code) && status === 'รอตรวจสอบ')) {
+          actions += `<button onclick="deleteTrip('${escAttr(t.trip_id)}')" title="ลบคำขอ" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 text-xs transition"><i class="fa-solid fa-trash"></i></button>`;
+        }
+        const statusColor = status === 'อนุมัติ'
+          ? 'bg-emerald-100 text-emerald-800'
+          : status === 'ไม่อนุมัติ'
+            ? 'bg-rose-100 text-rose-800'
+            : 'bg-amber-100 text-amber-800';
+        const approvalSteps = [
+          ['ผู้ตรวจสอบ', t.checker_email, t.checker_note],
+          ['รอง ผอ.เขต', t.deputy_email, t.deputy_note],
+          ['ผอ.เขต', t.director_email, t.director_note]
+        ].map(([label, email, note]) => `<p>${email ? '✓' : '•'} ${label}${email ? `: ${escHtml(email)}` : ''}${note ? `<span class="block pl-3 text-slate-400">หมายเหตุ: ${escHtml(note)}</span>` : ''}</p>`).join('');
+        return `
         <tr class="hover:bg-violet-50/40 transition">
           <td class="px-3 py-2.5 font-semibold text-slate-800">${escHtml(t.name)}</td>
           <td class="px-3 py-2.5">
@@ -1860,18 +2197,18 @@
           </td>
           <td class="px-3 py-2.5 text-center text-xs text-slate-500 whitespace-nowrap">${window.formatThaiDate(t.start_date)} - ${window.formatThaiDate(t.end_date)}</td>
           <td class="px-3 py-2.5 text-center text-xs text-slate-600">${escHtml(t.doc_no || '-')}</td>
-          <td class="px-3 py-2.5 text-center">
-            ${(app.user.role === 'admin' || app.user.code === t.emp_code)
-              ? `<button onclick="deleteTrip('${escAttr(t.trip_id)}')" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 text-xs transition"><i class="fa-solid fa-trash"></i></button>`
-              : '-'}
-          </td>
-        </tr>`).join('') : `<tr><td colspan="5" class="text-center py-8 text-slate-400 text-xs">ยังไม่มีรายการไปราชการ</td></tr>`;
+          <td class="px-3 py-2.5 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusColor}">${escHtml(status)}</span></td>
+          <td class="px-3 py-2.5 text-[11px] text-slate-600">${approvalSteps}</td>
+          <td class="px-3 py-2.5 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1">${actions || '-'}</div></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="7" class="text-center py-8 text-slate-400 text-xs">ยังไม่มีรายการไปราชการ</td></tr>`;
     }
 
     async function submitTripForm(e) {
       e.preventDefault();
       const res = await window.apiPost('submitTrip', {
-        emp_code: document.getElementById('trEmp').value,
+        emp_code: app.user.role === 'admin' ? document.getElementById('trEmp').value : app.user.code,
+        actor_code: app.user.code,
         title: document.getElementById('trTitle').value,
         location: document.getElementById('trLocation').value,
         start_date: document.getElementById('trStart').value,
@@ -1887,11 +2224,39 @@
       } else { Swal.fire('ผิดพลาด', res.message, 'error'); }
     }
 
+    async function processTrip(tripId, step, decision) {
+      const isReject = decision === 'reject';
+      const { value: note } = await Swal.fire({
+        title: isReject ? 'ระบุเหตุผลที่ไม่อนุมัติ' : 'บันทึกผลการพิจารณา',
+        input: 'textarea',
+        inputPlaceholder: isReject ? 'กรุณาระบุเหตุผล' : 'หมายเหตุเพิ่มเติม (ถ้ามี)',
+        inputValidator: value => isReject && !String(value || '').trim() ? 'กรุณาระบุเหตุผลก่อนดำเนินการ' : undefined,
+        showCancelButton: true,
+        confirmButtonText: isReject ? 'ไม่อนุมัติ' : 'ยืนยันอนุมัติ',
+        cancelButtonText: 'ยกเลิก'
+      });
+      if (note === undefined) return;
+      const res = await window.apiPost('approveTrip', {
+        trip_id: tripId,
+        step,
+        decision,
+        note,
+        actor_code: app.user.code
+      });
+      if (res.success) {
+        showToast(res.message);
+        await loadTripsView();
+      } else {
+        Swal.fire('ดำเนินการไม่สำเร็จ', res.message, 'error');
+      }
+    }
+
     async function deleteTrip(tripId) {
       const c = await Swal.fire({ title: 'ยืนยันการลบ?', icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
       if (!c.isConfirmed) return;
-      const res = await window.apiPost('deleteTrip', { trip_id: tripId });
-      if (res.success) { showToast('ลบรายการเรียบร้อย'); loadTripsView(); }
+      const res = await window.apiPost('deleteTrip', { trip_id: tripId, actor_code: app.user.code });
+      if (res.success) { showToast('ลบรายการเรียบร้อย'); await loadTripsView(); }
+      else { Swal.fire('ลบไม่สำเร็จ', res.message, 'error'); }
     }
 
     /* ==================== REPORTS & MANUAL EDIT ==================== */
@@ -1909,6 +2274,7 @@
     }
 
     async function loadReport() {
+      if (!app.user) return;
       const mode = document.getElementById('repMode').value;
       const params = { mode };
       params.role = app.user.role;
@@ -1917,35 +2283,96 @@
       if (mode === 'monthly') params.month = document.getElementById('repMonth').value;
       if (mode === 'yearly') params.year = document.getElementById('repYear').value;
 
-      const res = await window.apiGet('getReports', params);
-      if (!res.success) return;
-      app.lastReport = res;
+      const requestId = ++app.reportRequestId;
+      const userCode = app.user.code;
+      const userRole = app.user.role;
+      try {
+        const res = await window.apiGet('getReports', params);
+        if (requestId !== app.reportRequestId || !app.user ||
+            app.user.code !== userCode || app.user.role !== userRole) return;
+        if (!res.success) throw new Error(res.message || 'โหลดรายงานไม่สำเร็จ');
+        app.reportData = res;
+        const options = document.getElementById('repEmployeeOptions');
+        options.innerHTML = app.users.map(u =>
+          `<option value="${escAttr(u.name)}" label="${escAttr(u.code)}"></option>`
+        ).join('');
+        renderReport();
+      } catch (err) {
+        if (requestId === app.reportRequestId && app.user &&
+            app.user.code === userCode && app.user.role === userRole) {
+          showToast(err.message || 'โหลดรายงานไม่สำเร็จ', 'error');
+        }
+      }
+    }
+
+    function renderReport() {
+      const res = app.reportData;
+      if (!res || !app.user) return;
+      const mode = res.mode;
+      const isAdmin = app.user.role === 'admin';
+      const query = isAdmin
+        ? String(document.getElementById('repEmployeeSearch').value || '').trim().toLowerCase()
+        : '';
+      const visibleRows = (res.rows || []).filter(r => {
+        if (!isAdmin && String(r.emp_code || '').trim() !== String(app.user.code || '').trim()) return false;
+        if (!query) return true;
+        return String(r.name || '').toLowerCase().includes(query) ||
+          String(r.emp_code || '').toLowerCase().includes(query);
+      });
+      const summary = visibleRows.reduce((totals, row) => {
+        if (mode === 'daily') {
+          if (row.status === 'ปกติ') totals.normal++;
+          else if (row.status === 'มาสาย') totals.late++;
+          else if (row.status === 'ลา') totals.leave++;
+          else if (row.status === 'ไปราชการ') totals.trip++;
+          else if (row.status === 'ขาด') totals.absent++;
+          if (row.checkout_status === 'ไม่ลงเวลาออก') totals.not_checked_out++;
+        } else {
+          totals.normal += Number(row.normal || 0);
+          totals.late += Number(row.late || 0);
+          totals.leave += Number(row.leave || 0);
+          totals.trip += Number(row.trip || 0);
+          totals.absent += Number(row.absent || 0);
+          totals.not_checked_out += Number(row.not_checked_out || 0);
+        }
+        return totals;
+      }, { normal: 0, late: 0, leave: 0, trip: 0, absent: 0, not_checked_out: 0 });
+      summary.total = summary.normal + summary.late + summary.leave + summary.trip + summary.absent;
+      app.lastReport = { ...res, summary, rows: visibleRows };
+
+      if (mode === 'daily') {
+        document.getElementById('repMeta').textContent =
+          `${window.formatThaiDate(res.date)}${res.isHoliday ? ` • ${res.holidayName}` : ''} • บุคลากร ${visibleRows.length} คน`;
+      } else {
+        document.getElementById('repMeta').textContent =
+          `วันทำการ ${res.total_working_days} วัน • บุคลากร ${visibleRows.length} คน`;
+      }
+
+      const summaryItems = [
+        ['รวมทั้งหมด', summary.total, 'text-slate-800'],
+        ['ปกติ', summary.normal, 'text-emerald-700'],
+        ['มาสาย', summary.late, 'text-amber-700'],
+        ['ลา', summary.leave, 'text-sky-700'],
+        ['ไปราชการ', summary.trip, 'text-violet-700'],
+        ['ขาด', summary.absent, 'text-rose-700'],
+        ['ไม่ลงเวลาออก', summary.not_checked_out, 'text-orange-700']
+      ];
+      document.getElementById('repSummary').className = 'grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2';
+      document.getElementById('repSummary').innerHTML = summaryItems.map(([label, count, color]) => `
+        <div class="glass-card rounded-2xl px-3 py-2.5">
+          <p class="text-[11px] text-slate-500">${label}</p>
+          <p class="text-xl font-bold tabular-nums ${color}">${count}</p>
+        </div>`).join('');
 
       const thead = document.getElementById('repThead');
       const tbody = document.getElementById('repTbody');
-      const isAdmin = app.user.role === 'admin';
-      const visibleRows = isAdmin
-        ? res.rows
-        : res.rows.filter(r => String(r.emp_code || '').trim() === String(app.user.code || '').trim());
-      app.lastReport = { ...res, rows: visibleRows };
-
       if (mode === 'daily') {
-        const visibleSummary = visibleRows.reduce((sum, r) => {
-          if (r.status === 'มาสาย') sum.late++;
-          else if (r.status === 'ลา') sum.leave++;
-          else if (r.status === 'ไปราชการ') sum.trip++;
-          else if (r.status === 'ขาด') sum.absent++;
-          else if (r.status === 'ปกติ') sum.normal++;
-          return sum;
-        }, { normal: 0, late: 0, leave: 0, trip: 0, absent: 0 });
-        document.getElementById('repMeta').textContent = res.isHoliday
-          ? `วันหยุด: ${res.holidayName}`
-          : `ปกติ ${visibleSummary.normal} • สาย ${visibleSummary.late} • ลา ${visibleSummary.leave} • ไปราชการ ${visibleSummary.trip} • ขาด ${visibleSummary.absent}`;
         thead.innerHTML = `<tr>
           <th class="text-left px-3 py-2.5 rounded-l-2xl font-semibold">รหัส</th>
           <th class="text-left px-3 py-2.5 font-semibold">ชื่อ-สกุล</th>
           <th class="text-center px-3 py-2.5 font-semibold">เข้า</th>
           <th class="text-center px-3 py-2.5 font-semibold">ออก</th>
+          <th class="text-center px-3 py-2.5 font-semibold">สถานะออก</th>
           <th class="text-center px-3 py-2.5 font-semibold">ช่องทาง</th>
           <th class="text-center px-3 py-2.5 font-semibold">สถานะ</th>
           <th class="text-center px-3 py-2.5 rounded-r-2xl font-semibold">${isAdmin ? 'แก้ไข' : 'หมายเหตุ'}</th>
@@ -1956,6 +2383,7 @@
             <td class="px-3 py-2.5"><p class="font-semibold text-slate-800">${escHtml(r.name)}</p><p class="text-[11px] text-slate-400">${escHtml(r.position || '')}</p></td>
             <td class="px-3 py-2.5 text-center tabular-nums text-xs font-semibold text-slate-700">${escHtml(r.time_in)}</td>
             <td class="px-3 py-2.5 text-center tabular-nums text-xs font-semibold text-slate-700">${escHtml(r.time_out)}</td>
+            <td class="px-3 py-2.5 text-center text-xs ${r.checkout_status === 'ไม่ลงเวลาออก' ? 'font-semibold text-orange-700' : 'text-slate-500'}">${escHtml(r.checkout_status)}</td>
             <td class="px-3 py-2.5 text-center">${r.method && r.method !== '-' ? badgeMethod(r.method) : '-'}</td>
             <td class="px-3 py-2.5 text-center">${badgeStatus(r.status)}</td>
             <td class="px-3 py-2.5 text-center text-xs">
@@ -1963,9 +2391,8 @@
                 ? `<button onclick="openManualModal('${escAttr(r.emp_code)}','${escAttr(r.name)}','${escAttr(res.date)}')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold transition"><i class="fa-solid fa-pen mr-1"></i>บันทึกมือ</button>`
                 : escHtml(r.note || '-')}
             </td>
-          </tr>`).join('');
+          </tr>`).join('') || '<tr><td colspan="8" class="text-center py-8 text-slate-400 text-xs">ไม่พบข้อมูลตามคำค้น</td></tr>';
       } else {
-        document.getElementById('repMeta').textContent = `วันทำการรวม (ไม่นับวันหยุด): ${res.total_working_days} วัน`;
         thead.innerHTML = `<tr>
           <th class="text-left px-3 py-2.5 rounded-l-2xl font-semibold">รหัส</th>
           <th class="text-left px-3 py-2.5 font-semibold">ชื่อ-สกุล</th>
@@ -1973,7 +2400,10 @@
           <th class="text-center px-3 py-2.5 font-semibold">มาสาย</th>
           <th class="text-center px-3 py-2.5 font-semibold">ลา</th>
           <th class="text-center px-3 py-2.5 font-semibold">ไปราชการ</th>
-          <th class="text-center px-3 py-2.5 rounded-r-2xl font-semibold">ขาด</th>
+          <th class="text-center px-3 py-2.5 font-semibold">ขาด</th>
+          <th class="text-center px-3 py-2.5 font-semibold">ไม่ลงเวลาออก</th>
+          <th class="text-left px-3 py-2.5 font-semibold">วันที่ขาด</th>
+          <th class="text-left px-3 py-2.5 rounded-r-2xl font-semibold">วันที่ไม่ลงเวลาออก</th>
         </tr>`;
         tbody.innerHTML = visibleRows.map(r => `
           <tr class="hover:bg-sky-50/40 transition">
@@ -1984,7 +2414,10 @@
             <td class="px-3 py-2.5 text-center font-bold tabular-nums text-sky-600">${r.leave}</td>
             <td class="px-3 py-2.5 text-center font-bold tabular-nums text-violet-600">${r.trip}</td>
             <td class="px-3 py-2.5 text-center font-bold tabular-nums text-rose-500">${r.absent}</td>
-          </tr>`).join('');
+            <td class="px-3 py-2.5 text-center font-bold tabular-nums text-orange-600">${r.not_checked_out}</td>
+            <td class="px-3 py-2.5 text-xs text-rose-700 whitespace-nowrap">${escHtml(r.absent_dates || '-')}</td>
+            <td class="px-3 py-2.5 text-xs text-orange-700 whitespace-nowrap">${escHtml(r.no_checkout_dates || '-')}</td>
+          </tr>`).join('') || '<tr><td colspan="10" class="text-center py-8 text-slate-400 text-xs">ไม่พบข้อมูลตามคำค้น</td></tr>';
       }
     }
 
@@ -2026,9 +2459,19 @@
         Swal.fire('ไม่มีข้อมูล', 'กรุณากดแสดงรายงานก่อนส่งออก', 'info');
         return;
       }
-      const ws = XLSX.utils.json_to_sheet(app.lastReport.rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Attendance_Report');
+      const summary = app.lastReport.summary;
+      const summaryRows = [{
+        'รวมทั้งหมด': summary.total,
+        'ปกติ': summary.normal,
+        'มาสาย': summary.late,
+        'ลา': summary.leave,
+        'ไปราชการ': summary.trip,
+        'ขาด': summary.absent,
+        'ไม่ลงเวลาออก': summary.not_checked_out
+      }];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Summary');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(app.lastReport.rows), 'Attendance_Report');
       XLSX.writeFile(wb, `SPMU_Report_${app.lastReport.mode}_${todayISO()}.xlsx`);
       showToast('ส่งออกไฟล์ Excel เรียบร้อย');
     }
@@ -2085,8 +2528,9 @@
             <input id="uGroup" placeholder="กลุ่มงาน" value="${u ? escHtml(u.group || '') : ''}" class="swal2-input w-full m-0" />
             <select id="uRole" class="swal2-input w-full m-0">
               <option value="staff" ${u && u.role === 'staff' ? 'selected' : ''}>staff (บุคลากร)</option>
-              <option value="checker" ${u && u.role === 'checker' ? 'selected' : ''}>checker (ผู้ตรวจสอบ)</option>
-              <option value="director" ${u && u.role === 'director' ? 'selected' : ''}>director (ผู้อำนวยการ)</option>
+              <option value="checker" ${u && u.role === 'checker' ? 'selected' : ''}>checker (ผอ.กลุ่มงาน / ผู้ตรวจสอบ)</option>
+              <option value="deputy" ${u && u.role === 'deputy' ? 'selected' : ''}>deputy (รอง ผอ.เขต)</option>
+              <option value="director" ${u && u.role === 'director' ? 'selected' : ''}>director (ผอ.เขต)</option>
               <option value="admin" ${u && u.role === 'admin' ? 'selected' : ''}>admin (ผู้ดูแลระบบ)</option>
             </select>
           </div>`,
@@ -2551,6 +2995,14 @@
     /* ==================== BOOT ==================== */
     window.addEventListener('DOMContentLoaded', () => {
       applyBrandLogos();
+      const rememberedEmail = localStorage.getItem('spmu_remembered_email');
+      if (rememberedEmail) {
+        document.getElementById('loginEmail').value = rememberedEmail;
+        document.getElementById('rememberLoginEmail').checked = true;
+      }
+      document.getElementById('rememberLoginEmail').addEventListener('change', event => {
+        if (!event.currentTarget.checked) localStorage.removeItem('spmu_remembered_email');
+      });
       const saved = localStorage.getItem('spmu_session_user');
       if (saved) {
         try {

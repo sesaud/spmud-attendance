@@ -433,10 +433,14 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1.5 ml-1">อีเมลบุคลากรที่ลงทะเบียนไว้</label>
           <div class="relative">
             <i class="fa-regular fa-envelope absolute left-4 top-3.5 text-sky-400"></i>
-            <input id="pwaLoginEmail" type="email" required placeholder="name@gmail.com"
+            <input id="pwaLoginEmail" type="email" required autocomplete="username" placeholder="name@gmail.com"
               class="pastel-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm text-slate-800" />
           </div>
         </div>
+        <label for="rememberPwaLoginEmail" class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="rememberPwaLoginEmail" type="checkbox" class="w-4 h-4 accent-sky-500 rounded" />
+          <span>จดจำอีเมลบนอุปกรณ์นี้</span>
+        </label>
         <button id="btnPwaLogin" type="submit"
           class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-300 via-indigo-200 to-violet-300 text-slate-900 font-bold text-sm shadow-float active:scale-[0.98] transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-arrow-right-to-bracket"></i>
@@ -616,11 +620,11 @@
                   <i class="fa-solid fa-fingerprint"></i>
                 </span>
               </button>
-              <button onclick="submitGpsAttendance('ออก')" id="btnGpsOut"
+              <button onclick="submitGpsAttendance('ออก')" id="btnGpsOut" disabled
                 class="group relative overflow-hidden rounded-2xl py-4 px-5 bg-gradient-to-r from-sky-200 via-indigo-200 to-violet-300 text-slate-900 shadow-soft hover:brightness-[1.03] active:scale-[0.98] transition-all flex items-center justify-between">
                 <div class="text-left">
                   <span class="block text-base font-bold leading-tight">ลงเวลาออกงาน</span>
-                  <span class="block text-[11px] text-slate-700/80 mt-0.5">บันทึกเวลาออกด้วย GPS</span>
+                  <span id="gpsOutHint" class="block text-[11px] text-slate-700/80 mt-0.5">ลงเวลาเข้าก่อนจึงจะลงเวลาออกได้</span>
                 </div>
                 <span class="w-11 h-11 rounded-2xl bg-white/75 backdrop-blur flex items-center justify-center text-violet-700 text-lg shadow-sm group-hover:translate-x-0.5 transition">
                   <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -634,7 +638,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="inline-flex bg-slate-100/90 p-1 rounded-2xl gap-1">
                 <button onclick="setScanAttType('เข้า')" class="scan-type-in px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-emerald-700 shadow-sm transition">ลงเวลาเข้า</button>
-                <button onclick="setScanAttType('ออก')" class="scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 transition">ลงเวลาออก</button>
+                <button onclick="setScanAttType('ออก')" class="scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 transition opacity-50 cursor-not-allowed" disabled>ลงเวลาออก</button>
               </div>
               <div class="flex items-center gap-2">
                 <span id="faceDbStatus" class="text-[11px] font-semibold bg-violet-50 text-violet-700 px-3 py-1 rounded-full">AI: กำลังตรวจ...</span>
@@ -664,7 +668,7 @@
               <div class="absolute top-4 left-4 right-4 z-20 flex items-center justify-between gap-2">
                 <div class="fs-only-ctrl items-center gap-1.5 bg-slate-900/60 backdrop-blur-md p-1 rounded-2xl border border-white/15">
                   <button onclick="setScanAttType('เข้า')" class="scan-type-in px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-emerald-700">เข้า</button>
-                  <button onclick="setScanAttType('ออก')" class="scan-type-out px-3 py-1.5 rounded-xl text-xs font-medium text-white/80">ออก</button>
+                  <button onclick="setScanAttType('ออก')" class="scan-type-out px-3 py-1.5 rounded-xl text-xs font-medium text-white/80 opacity-50 cursor-not-allowed" disabled>ออก</button>
                 </div>
 
                 <div class="flex items-center gap-2 ml-auto">
@@ -718,7 +722,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="inline-flex bg-slate-100/90 p-1 rounded-2xl gap-1">
                 <button onclick="setScanAttType('เข้า')" class="scan-type-in px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-emerald-700 shadow-sm transition">ลงเวลาเข้า</button>
-                <button onclick="setScanAttType('ออก')" class="scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 transition">ลงเวลาออก</button>
+                <button onclick="setScanAttType('ออก')" class="scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 transition opacity-50 cursor-not-allowed" disabled>ลงเวลาออก</button>
               </div>
 
               <div class="flex items-center gap-2">
@@ -754,7 +758,7 @@
               <div class="absolute top-4 left-4 right-4 z-20 flex items-center justify-between gap-2">
                 <div class="fs-only-ctrl items-center gap-1.5 bg-slate-900/60 backdrop-blur-md p-1 rounded-2xl border border-white/15">
                   <button onclick="setScanAttType('เข้า')" class="scan-type-in px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-emerald-700">เข้า</button>
-                  <button onclick="setScanAttType('ออก')" class="scan-type-out px-3 py-1.5 rounded-xl text-xs font-medium text-white/80">ออก</button>
+                  <button onclick="setScanAttType('ออก')" class="scan-type-out px-3 py-1.5 rounded-xl text-xs font-medium text-white/80 opacity-50 cursor-not-allowed" disabled>ออก</button>
                 </div>
 
                 <div class="flex items-center gap-2 ml-auto">
@@ -951,7 +955,7 @@
     const state = {
       mainTab: 'checkin',
       mode: 'gps',
-      scanAttType: new Date().getHours() < 12 ? 'เข้า' : 'ออก',
+      scanAttType: 'เข้า',
       user: null,
       kioskMode: false,
       pendingMode: null,
@@ -1141,6 +1145,11 @@
         }
         state.user = res.user;
         state.kioskMode = false;
+        if (document.getElementById('rememberPwaLoginEmail').checked) {
+          localStorage.setItem('spmu_remembered_email', email.toLowerCase());
+        } else {
+          localStorage.removeItem('spmu_remembered_email');
+        }
         localStorage.setItem('spmu_session_user', JSON.stringify(res.user));
         localStorage.removeItem('spmu_pwa_user'); // ล้างค่าเลือกชื่อแบบเดิมทิ้ง
         await enterPwa();
@@ -1175,6 +1184,7 @@
       const params = new URLSearchParams(window.location.search);
       const qMode = params.get('mode');
       const qCode = params.get('code');
+      const requestedTab = params.get('tab');
       const requestedMode = state.pendingMode || (['gps', 'face', 'qr'].includes(qMode) ? qMode : null);
       state.pendingMode = null;
       if (!state.user) setFaceGuest();
@@ -1211,6 +1221,8 @@
         // Admin เลือกรหัสจาก URL ได้; ผู้ใช้ทั่วไปถูกล็อกเป็นรหัสตัวเองเท่านั้น
         state.enroll.targetCode = (isAdmin && qCode) ? qCode : state.user.code;
         await switchMainTab('enroll');
+      } else if (requestedTab === 'history') {
+        await switchMainTab('history');
       } else if (requestedMode) {
         await switchMode(requestedMode);
       }
@@ -1383,6 +1395,19 @@
     async function submitGpsAttendance(type) {
       if (state.kioskMode) return;
       if (!state.user) return;
+      if (type === 'ออก') {
+        const attendance = getTodayAttendanceState();
+        if (!attendance.hasCheckIn || attendance.hasCheckOut) {
+          openSoftModal({
+            ok: false,
+            title: attendance.hasCheckOut ? 'ลงเวลาออกแล้ววันนี้' : 'กรุณาลงเวลาเข้าก่อน',
+            desc: attendance.hasCheckOut
+              ? 'วันนี้คุณลงเวลาออกงานเรียบร้อยแล้ว'
+              : 'ต้องลงเวลาเข้างานก่อน จึงจะสามารถลงเวลาออกได้'
+          });
+          return;
+        }
+      }
       if (state.gps.lat === null) {
         openSoftModal({ ok: false, title: 'ยังไม่พบพิกัด GPS', desc: 'กรุณาอนุญาตการเข้าถึงตำแหน่งที่ตั้ง (Location) แล้วลองอีกครั้ง' });
         return;
@@ -1412,7 +1437,9 @@
       } catch (err) {
         showToast('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'error');
       } finally {
-        btn.disabled = false; btn.classList.remove('opacity-70');
+        btn.classList.remove('opacity-70');
+        if (type === 'เข้า') btn.disabled = false;
+        refreshAttendanceControls();
       }
     }
 
@@ -1472,6 +1499,15 @@
     }
 
     function setScanAttType(type) {
+      if (!['เข้า', 'ออก'].includes(type)) return;
+      const attendance = getTodayAttendanceState();
+      if (type === 'ออก' && (!attendance.hasCheckIn || attendance.hasCheckOut)) {
+        showToast(
+          attendance.hasCheckOut ? 'วันนี้ลงเวลาออกแล้ว' : 'กรุณาลงเวลาเข้าก่อน',
+          'warn'
+        );
+        return;
+      }
       state.scanAttType = type;
       document.querySelectorAll('.scan-type-in').forEach(b => {
         const inFs = b.closest('.fs-only-ctrl');
@@ -1485,6 +1521,7 @@
           ? 'scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-violet-700 shadow-sm transition'
           : `scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-medium ${inFs ? 'text-white/80' : 'text-slate-500'} transition`;
       });
+      refreshAttendanceControls();
     }
 
     /* ==================== FACE SCAN (VERIFY AGAINST LOGGED-IN USER ONLY) ==================== */
@@ -2091,13 +2128,78 @@
         </div>`;
     }
 
+    function getTodayAttendanceState() {
+      const today = todayISO();
+      const empCode = state.user ? String(state.user.code) : '';
+      const myToday = state.records.filter(r =>
+        String(r.date || '') === today &&
+        empCode !== '' &&
+        String(r.emp_code || '') === empCode
+      );
+      return {
+        hasCheckIn: myToday.some(r => r.type === 'เข้า'),
+        hasCheckOut: myToday.some(r => r.type === 'ออก')
+      };
+    }
+
+    function refreshAttendanceControls() {
+      const attendance = getTodayAttendanceState();
+      const canCheckOut = attendance.hasCheckIn && !attendance.hasCheckOut;
+      const outHint = document.getElementById('gpsOutHint');
+      const outButton = document.getElementById('btnGpsOut');
+
+      if (outButton) {
+        outButton.disabled = !canCheckOut;
+        outButton.setAttribute('aria-disabled', String(!canCheckOut));
+        outButton.classList.toggle('opacity-50', !canCheckOut);
+        outButton.classList.toggle('cursor-not-allowed', !canCheckOut);
+        outButton.title = canCheckOut
+          ? 'ลงเวลาออกได้หลังจากลงเวลาเข้าแล้ว'
+          : attendance.hasCheckOut
+            ? 'วันนี้ลงเวลาออกแล้ว'
+            : 'ต้องลงเวลาเข้าก่อนจึงจะลงเวลาออกได้';
+      }
+
+      if (outHint) {
+        outHint.textContent = canCheckOut
+          ? 'บันทึกเวลาออกด้วย GPS'
+          : attendance.hasCheckOut
+            ? 'วันนี้ลงเวลาออกแล้ว'
+            : 'ลงเวลาเข้าก่อนจึงจะลงเวลาออกได้';
+      }
+
+      document.querySelectorAll('.scan-type-out').forEach(button => {
+        button.disabled = !canCheckOut;
+        button.setAttribute('aria-disabled', String(!canCheckOut));
+        button.classList.toggle('opacity-50', !canCheckOut);
+        button.classList.toggle('cursor-not-allowed', !canCheckOut);
+        button.title = canCheckOut
+          ? 'ลงเวลาออกได้หลังจากลงเวลาเข้าแล้ว'
+          : attendance.hasCheckOut
+            ? 'วันนี้ลงเวลาออกแล้ว'
+            : 'ต้องลงเวลาเข้าก่อนจึงจะลงเวลาออกได้';
+      });
+
+      return attendance;
+    }
+
     function renderTodaySummary() {
       const today = todayISO();
-      const myToday = state.records.filter(r => r.date === today && r.emp_code === state.user.code);
+      const empCode = state.user ? String(state.user.code) : '';
+      const myToday = state.records.filter(r =>
+        String(r.date || '') === today &&
+        empCode !== '' &&
+        String(r.emp_code || '') === empCode
+      );
       const firstIn = myToday.slice().reverse().find(r => r.type === 'เข้า');
       const lastOut = myToday.find(r => r.type === 'ออก');
       document.getElementById('todayInTime').textContent = firstIn ? String(firstIn.time).slice(0, 5) : '--:--';
       document.getElementById('todayOutTime').textContent = lastOut ? String(lastOut.time).slice(0, 5) : '--:--';
+      const attendance = refreshAttendanceControls();
+      if (state.scanAttType === 'ออก' && (!attendance.hasCheckIn || attendance.hasCheckOut)) {
+        state.scanAttType = 'เข้า';
+      }
+      setScanAttType(state.scanAttType);
     }
 
     function renderRecentActivities() {
@@ -2189,6 +2291,14 @@
         document.getElementById('pwaLoginLogo').innerHTML = window.SPMU_LOGO_SVG;
       }
       startHeroClock();
+      const rememberedEmail = localStorage.getItem('spmu_remembered_email');
+      if (rememberedEmail) {
+        document.getElementById('pwaLoginEmail').value = rememberedEmail;
+        document.getElementById('rememberPwaLoginEmail').checked = true;
+      }
+      document.getElementById('rememberPwaLoginEmail').addEventListener('change', event => {
+        if (!event.currentTarget.checked) localStorage.removeItem('spmu_remembered_email');
+      });
 
       if (new URLSearchParams(window.location.search).get('mode') === 'face-kiosk') {
         setFaceGuest();
