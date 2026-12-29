@@ -1150,6 +1150,7 @@
       state.records.unshift(record);
       renderTodaySummary();
       renderRecentActivities();
+      updateFaceScanHint();
     }
 
     /* ==================== MODE SWITCHING ==================== */
@@ -1203,6 +1204,32 @@
           ? 'scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-violet-700 shadow-sm transition'
           : `scan-type-out px-3.5 py-1.5 rounded-xl text-xs font-medium ${inFs ? 'text-white/80' : 'text-slate-500'} transition`;
       });
+      document.querySelectorAll('.scan-type-in').forEach(button => button.setAttribute('aria-pressed', String(type === 'เข้า')));
+      document.querySelectorAll('.scan-type-out').forEach(button => button.setAttribute('aria-pressed', String(type === 'ออก')));
+      updateFaceScanHint();
+    }
+
+    function getFaceScanBlockedMessage() {
+      if (!state.user || state.kioskMode) return '';
+      const attendance = getTodayAttendanceState();
+      if (state.scanAttType === 'เข้า' && attendance.hasCheckIn) {
+        return 'วันนี้ลงเวลาเข้าแล้ว กรุณาเลือกโหมดลงเวลาออก';
+      }
+      if (state.scanAttType === 'ออก' && !attendance.hasCheckIn) {
+        return 'ยังไม่มีรายการลงเวลาเข้า กรุณาเลือกโหมดลงเวลาเข้าก่อน';
+      }
+      if (state.scanAttType === 'ออก' && attendance.hasCheckOut) {
+        return 'วันนี้ลงเวลาออกแล้ว';
+      }
+      return '';
+    }
+
+    function updateFaceScanHint() {
+      const hint = document.getElementById('faceHintPill');
+      if (!hint) return;
+      const blockedMessage = getFaceScanBlockedMessage();
+      hint.textContent = blockedMessage ||
+        `โหมดลงเวลา${state.scanAttType}: วางใบหน้าให้อยู่ในกรอบและมองตรง`;
     }
 
     /* ==================== FACE SCAN (VERIFY AGAINST LOGGED-IN USER ONLY) ==================== */
@@ -1294,6 +1321,12 @@
       state.face.timer = setInterval(async () => {
         if (!state.face.modelsLoaded || !state.face.stream || state.mode !== 'face' || state.mainTab !== 'checkin' || !state.user) return;
         if (video.readyState < 2) return;
+        const blockedMessage = getFaceScanBlockedMessage();
+        if (blockedMessage) {
+          state.face.streak = { label: '', count: 0 };
+          hint.textContent = blockedMessage;
+          return;
+        }
 
         canvas.width = video.videoWidth; canvas.height = video.videoHeight;
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
@@ -1380,7 +1413,16 @@
             note: 'สแกนใบหน้าผ่าน PWA'
           });
           if (res.success) handleAttendanceSuccess(res.record);
-          else { closeAllCamFullscreen(); openSoftModal({ ok: false, title: 'บันทึกไม่สำเร็จ', desc: res.message }); }
+          else {
+            if (res.duplicate && res.record) {
+              state.records.unshift(res.record);
+              renderTodaySummary();
+              renderRecentActivities();
+            }
+            closeAllCamFullscreen();
+            openSoftModal({ ok: false, title: 'บันทึกไม่สำเร็จ', desc: res.message });
+            updateFaceScanHint();
+          }
         }
       }, 650);
     }
@@ -1700,6 +1742,7 @@
           state.records = res.records || [];
           renderTodaySummary();
           renderRecentActivities();
+          updateFaceScanHint();
         }
       } catch (e) {}
     }
