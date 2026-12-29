@@ -451,7 +451,7 @@
         <div class="flex items-center gap-3 min-w-0">
           <div id="navLogo" class="w-10 h-10 rounded-2xl bg-white/90 p-1 shadow-sm ring-1 ring-slate-100 shrink-0"></div>
           <div class="min-w-0">
-            <p class="app-header-title text-sm sm:text-base font-bold font-display text-slate-800 leading-tight truncate">ระบบลงเวลาและงานบุคคล</p>
+            <p class="app-header-title text-sm sm:text-base font-bold font-display text-slate-800 leading-tight truncate">ระบบลงเวลา</p>
             <p class="app-header-subtitle text-[11px] text-slate-500 truncate">สพม.อุดรธานี • DLICT Workspace</p>
           </div>
         </div>
@@ -792,7 +792,7 @@
               <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-chart-column text-violet-500 mr-2"></i>เปรียบเทียบการปฏิบัติงานรายกลุ่ม</h3>
               <span class="text-[11px] text-slate-400">วันนี้</span>
             </div>
-            <div class="relative min-h-[260px]">
+            <div id="groupComparisonChartWrap" class="relative min-h-[260px]">
               <canvas id="groupComparisonChart"></canvas>
             </div>
           </div>
@@ -1246,6 +1246,7 @@
 
     <footer class="hidden lg:block py-4 text-center text-xs text-slate-400">
       พัฒนาระบบโดยกลุ่ม DLICT สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี
+      นายนัสการ วงศ์โอษฐ์ เจ้าหน้าที่คอมพิวเตอร์
     </footer>
   </div>
 
@@ -1984,6 +1985,8 @@
         const groupCtx = document.getElementById('groupComparisonChart').getContext('2d');
         if (app.charts.groupComparison) app.charts.groupComparison.destroy();
         const groupRows = res.groupComparison || [];
+        document.getElementById('groupComparisonChartWrap').style.height =
+          `${Math.max(260, groupRows.length * 38)}px`;
         app.charts.groupComparison = new Chart(groupCtx, {
           type: 'bar',
           data: {
