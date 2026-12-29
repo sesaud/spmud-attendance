@@ -606,10 +606,18 @@
               </div>
             </div>
 
-            <div id="adminAttendanceStatus" class="hidden grid grid-cols-2 gap-3">
+            <div id="adminAttendanceStatus" class="hidden grid grid-cols-3 gap-3">
+              <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-sky-400">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-600">บุคลากรรวม</p>
+                  <i class="fa-solid fa-users text-sky-500"></i>
+                </div>
+                <p id="adminTotalCount" class="text-2xl font-bold tabular-nums text-slate-800 mt-1">0</p>
+                <p class="text-[10px] font-semibold text-sky-700 mt-0.5">ในขอบเขตข้อมูล</p>
+              </div>
               <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-emerald-400">
                 <div class="flex items-center justify-between gap-2">
-                  <p class="text-xs font-semibold text-slate-600">ลงเวลาเข้างานแล้ว</p>
+                  <p class="text-xs font-semibold text-slate-600">มาปฏิบัติงานแล้ว</p>
                   <i class="fa-solid fa-user-check text-emerald-500"></i>
                 </div>
                 <p id="adminCheckinCount" class="text-2xl font-bold tabular-nums text-slate-800 mt-1">0</p>
@@ -617,11 +625,11 @@
               </div>
               <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-rose-400">
                 <div class="flex items-center justify-between gap-2">
-                  <p class="text-xs font-semibold text-slate-600">ขาด / ยังไม่ลงเวลา</p>
+                  <p class="text-xs font-semibold text-slate-600">ขาด / ลงเวลาไม่ครบ</p>
                   <i class="fa-solid fa-user-clock text-rose-500"></i>
                 </div>
                 <p id="adminNoCheckinCount" class="text-2xl font-bold tabular-nums text-slate-800 mt-1">0</p>
-                <p class="text-[10px] font-semibold text-rose-700 mt-0.5">บุคลากรวันนี้</p>
+                <p class="text-[10px] font-semibold text-rose-700 mt-0.5">ขาดหรือไม่ลงเวลาออก</p>
               </div>
             </div>
 
@@ -691,6 +699,17 @@
             </div>
           </div>
 
+          <div id="executiveDashboardHeader" class="hidden glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-slate-800">ภาพรวมบุคลากรประจำวัน</p>
+              <p id="dashboardScopeLabel" class="text-[11px] text-slate-500 mt-0.5">กำลังโหลดขอบเขตข้อมูล...</p>
+            </div>
+            <div id="deputyScopeSwitch" class="hidden inline-flex bg-slate-100/90 p-1 rounded-xl gap-1" role="group" aria-label="ขอบเขตข้อมูลแดชบอร์ด">
+              <button type="button" onclick="setDashboardScope('managed')" data-dashboard-scope="managed" class="dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition">กลุ่มที่กำกับ</button>
+              <button type="button" onclick="setDashboardScope('all')" data-dashboard-scope="all" class="dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition">ทั้งเขตฯ</button>
+            </div>
+          </div>
+
           <div id="upcomingHolidaysCard" class="hidden glass-card rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-slate-800"><i class="fa-regular fa-calendar-days text-amber-500 mr-2"></i>วันหยุดประจำปีและวันหยุดที่จะถึง</h3>
@@ -744,6 +763,37 @@
               </div>
               <p id="kpiAbsent" class="text-3xl sm:text-4xl font-bold font-display text-slate-800 tabular-nums mt-2">0</p>
               <p class="text-[11px] text-rose-700/70 mt-0.5">คน • รอตรวจสอบ</p>
+            </div>
+          </div>
+
+          <div id="executiveInsightsRow" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-card rounded-3xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-bell text-amber-500 mr-2"></i>แจ้งเตือนและรายการรออนุมัติ</h3>
+                <span id="dashboardPendingCount" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">0 รายการ</span>
+              </div>
+              <div id="dashboardApprovalsList" class="space-y-2">
+                <p class="text-xs text-slate-400 py-4 text-center">ไม่มีรายการเร่งด่วน</p>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-2"></i>กลุ่มเสี่ยงและจุดผิดปกติ</h3>
+                <span id="dashboardRiskCount" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">0 รายการ</span>
+              </div>
+              <div id="dashboardRiskList" class="space-y-2">
+                <p class="text-xs text-slate-400 py-4 text-center">ไม่พบจุดผิดปกติ</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="groupComparisonCard" class="hidden glass-card rounded-3xl p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-chart-column text-violet-500 mr-2"></i>เปรียบเทียบการปฏิบัติงานรายกลุ่ม</h3>
+              <span class="text-[11px] text-slate-400">วันนี้</span>
+            </div>
+            <div class="relative min-h-[260px]">
+              <canvas id="groupComparisonChart"></canvas>
             </div>
           </div>
 
@@ -1276,13 +1326,14 @@
       personalStatsMode: 'monthly',
       personalStatsRequestId: 0,
       gps: { lat: null, lng: null, status: null },
-      charts: { doughnut: null, bar: null },
+      charts: { doughnut: null, bar: null, groupComparison: null },
       mapEngine: null,
       leaflet: { map: null, drawnItems: null, marker: null, circle: null },
       gmap: { map: null, drawingManager: null, marker: null, circle: null, polygon: null },
       polygonCoords: [],
       gpsMode: 'radius',
       dashboardRequestId: 0,
+      dashboardScope: 'managed',
       dashboardHolidayLabel: '',
       deferredPrompt: null
     };
@@ -1290,7 +1341,7 @@
     /* ==================== PWA SERVICE WORKER ==================== */
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=21').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=22').catch(() => {});
       });
     }
     window.addEventListener('beforeinstallprompt', e => {
@@ -1417,19 +1468,34 @@
       document.getElementById('quickActions').classList.toggle('hidden', personalMode);
       document.getElementById('personalDashboard').classList.toggle('hidden', !personalMode);
       document.getElementById('upcomingHolidaysCard').classList.toggle('hidden', !personalMode);
+      document.getElementById('executiveDashboardHeader').classList.toggle('hidden', personalMode);
       document.getElementById('adminDashboardAnalytics').classList.toggle('hidden', personalMode);
       document.getElementById('adminChartRow').classList.toggle('hidden', personalMode);
+      document.getElementById('executiveInsightsRow').classList.toggle('hidden', personalMode);
+      document.getElementById('groupComparisonCard').classList.toggle('hidden', personalMode);
       document.getElementById('adminRecentLogsTitle').classList.toggle('hidden', personalMode);
       document.getElementById('personalRecentLogsTitle').classList.toggle('hidden', !personalMode);
       document.getElementById('personalHistoryLink').classList.toggle('hidden', !personalMode);
       document.getElementById('adminRecentLogsCount').classList.toggle('hidden', personalMode);
     }
 
+    function setDashboardScope(scope) {
+      if (!app.user || app.user.role !== 'deputy' || !['managed', 'all'].includes(scope)) return;
+      app.dashboardScope = scope;
+      document.querySelectorAll('.dashboard-scope-btn').forEach(button => {
+        const active = button.dataset.dashboardScope === scope;
+        button.className = active
+          ? 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition'
+          : 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition';
+      });
+      loadDashboard();
+    }
+
     function clearDashboardData() {
       app.personalStatsRequestId++;
       app.reportRequestId++;
       ['personalPresentDays', 'personalLateDays', 'personalLeaveDays', 'personalTripDays',
-        'personalAbsentDays', 'personalNoCheckoutDays', 'adminCheckinCount', 'adminNoCheckinCount',
+        'personalAbsentDays', 'personalNoCheckoutDays', 'adminTotalCount', 'adminCheckinCount', 'adminNoCheckinCount',
         'kpiNormal', 'kpiLate', 'kpiLeave', 'kpiTrip', 'kpiAbsent']
         .forEach(id => { document.getElementById(id).textContent = '0'; });
       ['personalInTime', 'personalOutTime'].forEach(id => {
@@ -1455,7 +1521,13 @@
       document.getElementById('repSummary').innerHTML = '';
       if (app.charts.doughnut) app.charts.doughnut.destroy();
       if (app.charts.bar) app.charts.bar.destroy();
-      app.charts = { doughnut: null, bar: null };
+      if (app.charts.groupComparison) app.charts.groupComparison.destroy();
+      app.charts = { doughnut: null, bar: null, groupComparison: null };
+      document.getElementById('dashboardApprovalsList').innerHTML =
+        '<p class="text-xs text-slate-400 py-4 text-center">กำลังโหลดรายการ...</p>';
+      document.getElementById('dashboardRiskList').innerHTML =
+        '<p class="text-xs text-slate-400 py-4 text-center">กำลังโหลดรายการ...</p>';
+      document.getElementById('dashboardScopeLabel').textContent = 'กำลังโหลดขอบเขตข้อมูล...';
     }
 
     function logout() {
@@ -1470,8 +1542,9 @@
 
     async function enterApp(pendingLeaves = 0) {
       const isAdmin = app.user.role === 'admin';
+      app.dashboardScope = 'managed';
       app.dashboardRequestId++;
-      setDashboardRoleVisibility(!isAdmin);
+      setDashboardRoleVisibility(!['admin', 'director', 'deputy', 'checker'].includes(app.user.role));
       clearDashboardData();
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
@@ -1491,9 +1564,9 @@
         app.user.image || app.user.group || 'บุคลากร สพม.อุดรธานี';
       const roleLabels = {
         staff: 'บุคลากร',
-        checker: 'ผู้ตรวจสอบ',
+        checker: 'ผอ.กลุ่มงาน',
         deputy: 'รอง ผอ.เขต',
-        director: 'ผอ.เขต',
+        director: 'ผอ.เขตฯ',
         admin: 'ผู้ดูแลระบบ'
       };
       document.getElementById('userProfileRole').textContent = roleLabels[app.user.role] || app.user.role;
@@ -1706,13 +1779,22 @@
       const requestId = ++app.dashboardRequestId;
       const userCode = app.user.code;
       const userRole = app.user.role;
-      const personalMode = userRole !== 'admin';
+      const executiveMode = ['admin', 'director', 'deputy', 'checker'].includes(userRole);
+      const personalMode = !executiveMode;
+      const dashboardScope = userRole === 'deputy' ? app.dashboardScope : 'managed';
       setDashboardRoleVisibility(personalMode);
+      document.getElementById('deputyScopeSwitch').classList.toggle('hidden', userRole !== 'deputy');
+      document.querySelectorAll('.dashboard-scope-btn').forEach(button => {
+        const active = button.dataset.dashboardScope === dashboardScope;
+        button.className = active
+          ? 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition'
+          : 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition';
+      });
       try {
         const res = await window.apiGet('getDashboardStats', {
           date: todayISO(),
-          emp_code: personalMode ? app.user.code : undefined,
-          role: app.user.role
+          emp_code: userCode,
+          scope: dashboardScope
         });
         if (requestId !== app.dashboardRequestId || !app.user ||
             app.user.code !== userCode || app.user.role !== userRole) return;
@@ -1721,10 +1803,12 @@
           return;
         }
         const s = res.summary;
-        if (app.user.role === 'admin') {
+        if (executiveMode) {
+          document.getElementById('adminTotalCount').textContent = Number(s.total || 0);
           document.getElementById('adminCheckinCount').textContent =
             Number(s.normal || 0) + Number(s.late || 0);
-          document.getElementById('adminNoCheckinCount').textContent = Number(s.absent || 0);
+          document.getElementById('adminNoCheckinCount').textContent =
+            Number(s.absent || 0) + Number(s.not_checked_out || 0);
         }
         if (personalMode && res.personalStats) {
           const inTime = res.personalStats.inTime || '';
@@ -1753,9 +1837,35 @@
         document.getElementById('kpiTrip').textContent = s.trip;
         document.getElementById('kpiAbsent').textContent = s.absent;
 
-        if (app.user.role === 'checker') updateNotifBadge(res.pendingChecker);
-        else if (app.user.role === 'director') updateNotifBadge(res.pendingDirector);
-        else if (app.user.role === 'admin') updateNotifBadge(res.pendingChecker + res.pendingDirector);
+        document.getElementById('dashboardScopeLabel').textContent = res.scopeLabel || 'ข้อมูลตามขอบเขตสิทธิ์';
+        const approvals = res.pendingApprovals || [];
+        document.getElementById('dashboardPendingCount').textContent = `${approvals.length} รายการ`;
+        document.getElementById('dashboardApprovalsList').innerHTML = approvals.length
+          ? approvals.slice(0, 8).map(item => `
+            <button type="button" onclick="showView('${item.type === 'trip' ? 'trips' : 'leaves'}')" class="w-full text-left rounded-2xl border border-amber-100 bg-amber-50/60 hover:bg-amber-100/70 p-3 flex items-center justify-between gap-3 transition">
+              <span class="min-w-0">
+                <span class="block text-xs font-bold text-slate-800 truncate">${escHtml(item.name)} <span class="font-medium text-slate-500">• ${escHtml(item.group || 'ไม่ระบุกลุ่มงาน')}</span></span>
+                <span class="block text-[11px] text-slate-500 truncate mt-0.5">${escHtml(item.type === 'trip' ? 'ไปราชการ' : 'ลา')} · ${escHtml(item.detail)} · ${escHtml(item.status)}</span>
+              </span>
+              <i class="fa-solid fa-chevron-right text-amber-600 text-xs shrink-0"></i>
+            </button>`).join('')
+          : '<p class="text-xs text-slate-400 py-4 text-center">ไม่มีรายการรออนุมัติในขอบเขตนี้</p>';
+        updateNotifBadge(approvals.length);
+
+        const risks = res.riskList || [];
+        document.getElementById('dashboardRiskCount').textContent = `${risks.length} รายการ`;
+        document.getElementById('dashboardRiskList').innerHTML = risks.length
+          ? risks.slice(0, 8).map(item => {
+              const reasons = [];
+              if (item.status === 'มาสาย') reasons.push('มาสาย');
+              if (item.status === 'ขาด') reasons.push('ยังไม่ลงเวลา');
+              if (item.checkout_status === 'ไม่ลงเวลาออก') reasons.push('ไม่ลงเวลาออก');
+              return `<div class="rounded-2xl border border-rose-100 bg-rose-50/50 p-3 flex items-center justify-between gap-3">
+                <span class="min-w-0"><span class="block text-xs font-bold text-slate-800 truncate">${escHtml(item.name)}</span><span class="block text-[10px] text-slate-500 mt-0.5">${escHtml(item.group || 'ไม่ระบุกลุ่มงาน')}</span></span>
+                <span class="text-right shrink-0">${reasons.map(reason => `<span class="inline-flex px-2 py-1 rounded-full bg-white text-rose-700 text-[10px] font-bold">${escHtml(reason)}</span>`).join(' ')}</span>
+              </div>`;
+            }).join('')
+          : '<p class="text-xs text-slate-400 py-4 text-center">ไม่พบจุดผิดปกติในขอบเขตนี้</p>';
 
         Chart.defaults.font.family = 'Anuphan, Prompt, sans-serif';
 
@@ -1810,6 +1920,33 @@
             plugins: {
               legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', padding: 14, color: '#475569', font: { size: 11 } } }
             }
+          }
+        });
+
+        const groupCtx = document.getElementById('groupComparisonChart').getContext('2d');
+        if (app.charts.groupComparison) app.charts.groupComparison.destroy();
+        const groupRows = res.groupComparison || [];
+        app.charts.groupComparison = new Chart(groupCtx, {
+          type: 'bar',
+          data: {
+            labels: groupRows.map(row => row.group),
+            datasets: [
+              { label: 'ปกติ', data: groupRows.map(row => row.normal), backgroundColor: '#6EE7B7', borderRadius: 4 },
+              { label: 'มาสาย', data: groupRows.map(row => row.late), backgroundColor: '#FCD34D', borderRadius: 4 },
+              { label: 'ลา', data: groupRows.map(row => row.leave), backgroundColor: '#7DD3FC', borderRadius: 4 },
+              { label: 'ไปราชการ', data: groupRows.map(row => row.trip), backgroundColor: '#C4B5FD', borderRadius: 4 },
+              { label: 'ขาด', data: groupRows.map(row => row.absent), backgroundColor: '#FDA4AF', borderRadius: 4 }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: '#64748B' }, grid: { color: 'rgba(226,232,240,.7)' } },
+              y: { stacked: true, ticks: { color: '#475569' }, grid: { display: false } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', padding: 12, color: '#475569', font: { size: 10 } } } }
           }
         });
 
