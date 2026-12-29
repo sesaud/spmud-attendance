@@ -432,7 +432,7 @@
 
       <div class="relative z-10 space-y-3">
         <a href="scan.html" class="w-full min-h-[52px] py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-100 text-sky-700 font-semibold text-base lg:text-lg flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
-          <i class="fa-solid fa-fingerprint"></i><span>เปิดแอปลงเวลา (GPS / ใบหน้า / QR)</span>
+          <i class="fa-solid fa-fingerprint"></i><span>เปิดระบบลงเวลา (GPS / ใบหน้า / QR)</span>
         </a>
         <p class="text-[11px] text-slate-400">พัฒนาระบบโดยกลุ่ม DLICT สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี </p>
         <p class="text-[11px] text-slate-400"> นายนัสการ วงศ์โอษฐ์ เจ้าหน้าที่คอมพิวเตอร์</p>
@@ -507,7 +507,7 @@
         <div class="glass-card rounded-3xl p-3 space-y-1.5 sticky top-24">
           <p class="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">เมนูหลัก</p>
           <button onclick="showView('dashboard')" data-view="dashboard" class="nav-btn nav-active w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-600 hover:bg-white/70 transition">
-            <i class="fa-solid fa-chart-pie w-5 text-center text-sky-600"></i><span>แดชบอร์ด</span>
+            <i class="fa-solid fa-house w-5 text-center text-sky-600"></i><span>หน้าหลัก</span>
           </button>
           <button onclick="showView('leaves')" data-view="leaves" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-600 hover:bg-white/70 transition">
             <i class="fa-regular fa-calendar-check w-5 text-center text-violet-500"></i><span>ระบบลาออนไลน์</span>
@@ -531,7 +531,7 @@
 
           <div class="pt-2 mt-2 border-t border-slate-200/70">
             <a href="scan.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-emerald-800 bg-gradient-to-r from-emerald-100/80 to-sky-100/80 hover:brightness-[0.98] border border-white transition">
-              <i class="fa-solid fa-face-smile w-5 text-center text-emerald-600"></i><span>แอปลงเวลา (PWA)</span>
+              <i class="fa-solid fa-face-smile w-5 text-center text-emerald-600"></i><span>ระบบลงเวลา</span>
             </a>
           </div>
         </div>
@@ -1001,7 +1001,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-bold font-display text-slate-800">รายงานสรุปการลงเวลา</h2>
-              <p class="text-xs text-slate-500">คำนวณเฉพาะวันทำการ (หักวันหยุดเสาร์-อาทิตย์ และวันหยุดราชการอัตโนมัติ)</p>
+              <p id="reportScopeHint" class="text-xs text-slate-500">คำนวณเฉพาะวันทำการตามขอบเขตสิทธิ์</p>
             </div>
             <button onclick="exportReportExcel()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-200 to-teal-200 text-emerald-900 text-xs font-bold shadow-sm hover:brightness-[0.98] active:scale-95 transition flex items-center gap-2">
               <i class="fa-solid fa-file-excel"></i><span>ส่งออก Excel (.xlsx)</span>
@@ -1009,6 +1009,13 @@
           </div>
 
           <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-end gap-3">
+            <div id="reportDeputyScope" class="hidden w-full flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">ขอบเขตรายงาน</span>
+              <div class="inline-flex bg-slate-100/90 p-1 rounded-xl gap-1" role="group" aria-label="ขอบเขตรายงานรองผู้อำนวยการ">
+                <button type="button" onclick="setReportScope('managed')" data-report-scope="managed" class="report-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition">กลุ่มที่กำกับ</button>
+                <button type="button" onclick="setReportScope('all')" data-report-scope="all" class="report-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition">ทั้งเขตฯ</button>
+              </div>
+            </div>
             <div>
               <label class="text-xs font-semibold text-slate-600 ml-1 block mb-1">รูปแบบรายงาน</label>
               <div class="inline-flex bg-slate-100/90 p-1 rounded-2xl gap-1">
@@ -1034,8 +1041,8 @@
               <label class="text-xs font-semibold text-slate-600 ml-1 block mb-1">ปี ค.ศ.</label>
               <input id="repYear" type="number" min="2024" max="2035" class="pastel-input rounded-2xl px-3.5 py-2 text-sm w-28" />
             </div>
-            <div id="repEmployeeWrap" class="admin-only hidden min-w-[220px] flex-1">
-              <label for="repEmployeeSearch" class="text-xs font-semibold text-slate-600 ml-1 block mb-1">ค้นหาบุคลากร (Admin)</label>
+            <div id="repEmployeeWrap" class="report-scope-search hidden min-w-[220px] flex-1">
+              <label for="repEmployeeSearch" class="text-xs font-semibold text-slate-600 ml-1 block mb-1">ค้นหาในขอบเขตข้อมูลที่เห็น</label>
               <input id="repEmployeeSearch" list="repEmployeeOptions" oninput="renderReport()" type="search"
                 placeholder="ชื่อ-สกุล หรือรหัสบุคลากร" class="pastel-input w-full rounded-2xl px-3.5 py-2 text-sm" />
               <datalist id="repEmployeeOptions"></datalist>
@@ -1252,14 +1259,18 @@
     </div>
   </div>
   <nav id="mobileBottomNav" class="no-print hidden lg:hidden fixed left-4 right-4 bottom-safe z-40">
-    <div class="max-w-md mx-auto glass-nav rounded-3xl px-2 py-2 grid grid-cols-4 gap-1">
+    <div class="max-w-md mx-auto glass-nav rounded-3xl px-2 py-2 grid grid-cols-5 gap-1">
       <button onclick="showView('dashboard')" data-mobview="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-sky-100/90 text-sky-700 transition active:scale-95">
-        <i class="fa-solid fa-chart-pie text-sm"></i>
-        <span class="text-[10px] font-semibold mt-1">ภาพรวม</span>
+        <i class="fa-solid fa-house text-sm"></i>
+        <span class="text-[10px] font-semibold mt-1">หน้าหลัก</span>
       </button>
-      <button onclick="showView('leaves')" data-mobview="leaves" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
-        <i class="fa-regular fa-calendar-check text-sm"></i>
+      <button id="mobileRequestButton" type="button" onclick="toggleRequestSheet(true)" aria-haspopup="dialog" aria-expanded="false" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
+        <i class="fa-solid fa-file-circle-plus text-sm"></i>
         <span class="text-[10px] font-medium mt-1">ยื่นคำขอ</span>
+      </button>
+      <button onclick="showView('reports')" data-mobview="reports" class="mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95">
+        <i class="fa-regular fa-file-lines text-sm"></i>
+        <span class="text-[10px] font-medium mt-1">รายงาน</span>
       </button>
       <a href="scan.html?tab=history" class="flex flex-col items-center justify-center py-2 rounded-2xl text-emerald-600 transition active:scale-95">
         <i class="fa-solid fa-clock-rotate-left text-sm"></i>
@@ -1272,6 +1283,24 @@
     </div>
   </nav>
 
+  <!-- ==================== MOBILE REQUEST MENU ==================== -->
+  <div id="requestSheet" role="dialog" aria-modal="true" aria-label="เลือกประเภทยื่นคำขอ" onclick="if(event.target===this) toggleRequestSheet(false)" class="no-print hidden fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-sm flex items-end justify-center p-3">
+    <div class="pop-in w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-5 shadow-2xl border border-white space-y-2">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 class="text-sm font-bold text-slate-800">ยื่นคำขอ</h3>
+        <button type="button" onclick="toggleRequestSheet(false)" aria-label="ปิดเมนูยื่นคำขอ" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+      </div>
+      <button type="button" onclick="selectMobileRequest('leaves')" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-sky-50 text-left text-sm font-medium text-slate-700">
+        <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-regular fa-calendar-check"></i></span>
+        <span>ระบบลา</span>
+      </button>
+      <button type="button" onclick="selectMobileRequest('trips')" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-violet-50 text-left text-sm font-medium text-slate-700">
+        <span class="w-9 h-9 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center"><i class="fa-solid fa-briefcase"></i></span>
+        <span>ระบบไปราชการ</span>
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== MOBILE MORE BOTTOM SHEET ==================== -->
   <div id="moreSheet" onclick="if(event.target===this) toggleMoreSheet(false)" class="no-print hidden fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-sm flex items-end justify-center p-3">
     <div class="pop-in w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-5 shadow-2xl border border-white space-y-2">
@@ -1279,10 +1308,6 @@
         <h3 class="text-sm font-bold text-slate-800">เมนูเพิ่มเติม</h3>
         <button onclick="toggleMoreSheet(false)" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
       </div>
-      <button onclick="showView('trips');toggleMoreSheet(false)" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-violet-50 text-left text-sm font-medium text-slate-700">
-        <span class="w-9 h-9 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center"><i class="fa-solid fa-briefcase"></i></span>
-        <span>ไปราชการ</span>
-      </button>
       <div id="moreAdminLinks" class="admin-only hidden space-y-2">
         <button onclick="showView('users');toggleMoreSheet(false)" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-sky-50 text-left text-sm font-medium text-slate-700">
           <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-users-gear"></i></span>
@@ -1482,13 +1507,30 @@
     function setDashboardScope(scope) {
       if (!app.user || app.user.role !== 'deputy' || !['managed', 'all'].includes(scope)) return;
       app.dashboardScope = scope;
+      syncDeputyScopeButtons(scope);
+      loadDashboard();
+    }
+
+    function setReportScope(scope) {
+      if (!app.user || app.user.role !== 'deputy' || !['managed', 'all'].includes(scope)) return;
+      app.dashboardScope = scope;
+      syncDeputyScopeButtons(scope);
+      loadReport();
+    }
+
+    function syncDeputyScopeButtons(scope) {
       document.querySelectorAll('.dashboard-scope-btn').forEach(button => {
         const active = button.dataset.dashboardScope === scope;
         button.className = active
           ? 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition'
           : 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition';
       });
-      loadDashboard();
+      document.querySelectorAll('.report-scope-btn').forEach(button => {
+        const active = button.dataset.reportScope === scope;
+        button.className = active
+          ? 'report-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition'
+          : 'report-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition';
+      });
     }
 
     function clearDashboardData() {
@@ -1574,18 +1616,15 @@
         ? `<img src="${escHtml(app.user.photo_url)}" class="w-full h-full object-cover rounded-2xl" />`
         : escHtml(cleanName.slice(0, 2));
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      const canSearchScopedReports = ['admin', 'director', 'deputy', 'checker'].includes(app.user.role);
+      document.getElementById('repEmployeeWrap').classList.toggle('hidden', !canSearchScopedReports);
+      document.getElementById('reportDeputyScope').classList.toggle('hidden', app.user.role !== 'deputy');
       const isStaffLike = app.user.role !== 'admin';
       document.querySelectorAll('.nav-btn').forEach(el => {
-        if (isStaffLike && ['reports', 'users', 'settings'].includes(el.dataset.view)) {
+        if (isStaffLike && ['users', 'settings'].includes(el.dataset.view)) {
           el.classList.add('hidden');
         }
       });
-      document.querySelectorAll('.mob-nav-btn').forEach(el => {
-        if (isStaffLike && ['reports'].includes(el.dataset.mobview)) el.classList.add('hidden');
-      });
-      const tripLink = document.querySelector('#moreSheet button[onclick*="showView(\'trips\')"]');
-      if (tripLink) tripLink.classList.remove('hidden');
-
       updateNotifBadge(pendingLeaves);
       document.getElementById('repDate').value = todayISO();
       document.getElementById('repMonth').value = todayISO().slice(0, 7);
@@ -1632,6 +1671,23 @@
       document.getElementById('moreSheet').classList.toggle('hidden', !show);
     }
 
+    function toggleRequestSheet(show) {
+      document.getElementById('requestSheet').classList.toggle('hidden', !show);
+      const button = document.getElementById('mobileRequestButton');
+      button.setAttribute('aria-expanded', String(show));
+      const isRequestView = !document.getElementById('view-leaves').classList.contains('hidden') ||
+        !document.getElementById('view-trips').classList.contains('hidden');
+      button.className = show || isRequestView
+        ? 'mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-sky-100/90 text-sky-700 transition active:scale-95'
+        : 'mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95';
+    }
+
+    function selectMobileRequest(viewName) {
+      if (!['leaves', 'trips'].includes(viewName)) return;
+      toggleRequestSheet(false);
+      showView(viewName);
+    }
+
     function showView(viewName) {
       document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
@@ -1645,6 +1701,13 @@
           ? 'mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-sky-100/90 text-sky-700 transition active:scale-95'
           : 'mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95';
       });
+      const mobileRequestButton = document.getElementById('mobileRequestButton');
+      if (mobileRequestButton) {
+        const requestActive = viewName === 'leaves' || viewName === 'trips';
+        mobileRequestButton.className = requestActive
+          ? 'mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-sky-100/90 text-sky-700 transition active:scale-95'
+          : 'mob-nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 transition active:scale-95';
+      }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1784,12 +1847,7 @@
       const dashboardScope = userRole === 'deputy' ? app.dashboardScope : 'managed';
       setDashboardRoleVisibility(personalMode);
       document.getElementById('deputyScopeSwitch').classList.toggle('hidden', userRole !== 'deputy');
-      document.querySelectorAll('.dashboard-scope-btn').forEach(button => {
-        const active = button.dataset.dashboardScope === dashboardScope;
-        button.className = active
-          ? 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition'
-          : 'dashboard-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 transition';
-      });
+      syncDeputyScopeButtons(dashboardScope);
       try {
         const res = await window.apiGet('getDashboardStats', {
           date: todayISO(),
@@ -2425,9 +2483,9 @@
     async function loadReport() {
       if (!app.user) return;
       const mode = document.getElementById('repMode').value;
-      const params = { mode };
-      params.role = app.user.role;
-      if (app.user.role !== 'admin') params.emp_code = app.user.code;
+      const params = { mode, emp_code: app.user.code, role: app.user.role };
+      if (app.user.role === 'deputy') params.scope = app.dashboardScope;
+      if (app.user.role === 'deputy') syncDeputyScopeButtons(app.dashboardScope);
       if (mode === 'daily') params.date = document.getElementById('repDate').value;
       if (mode === 'monthly') params.month = document.getElementById('repMonth').value;
       if (mode === 'yearly') params.year = document.getElementById('repYear').value;
@@ -2442,9 +2500,11 @@
         if (!res.success) throw new Error(res.message || 'โหลดรายงานไม่สำเร็จ');
         app.reportData = res;
         const options = document.getElementById('repEmployeeOptions');
-        options.innerHTML = app.users.map(u =>
-          `<option value="${escAttr(u.name)}" label="${escAttr(u.code)}"></option>`
+        options.innerHTML = (res.rows || []).map(row =>
+          `<option value="${escAttr(row.name)}" label="${escAttr(row.emp_code)}"></option>`
         ).join('');
+        document.getElementById('reportScopeHint').textContent =
+          `คำนวณเฉพาะวันทำการตามขอบเขตสิทธิ์: ${res.scopeLabel || 'ข้อมูลส่วนบุคคล'}`;
         renderReport();
       } catch (err) {
         if (requestId === app.reportRequestId && app.user &&
@@ -2459,11 +2519,11 @@
       if (!res || !app.user) return;
       const mode = res.mode;
       const isAdmin = app.user.role === 'admin';
-      const query = isAdmin
+      const canSearchRows = res.canSearchEmployees === true;
+      const query = canSearchRows
         ? String(document.getElementById('repEmployeeSearch').value || '').trim().toLowerCase()
         : '';
       const visibleRows = (res.rows || []).filter(r => {
-        if (!isAdmin && String(r.emp_code || '').trim() !== String(app.user.code || '').trim()) return false;
         if (!query) return true;
         return String(r.name || '').toLowerCase().includes(query) ||
           String(r.emp_code || '').toLowerCase().includes(query);
@@ -2835,7 +2895,7 @@
             <h2 style="margin:0 0 6px;">สแกน QR Code เพื่อลงเวลา</h2>
             <p style="margin:0 0 24px;color:#64748B;">สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาอุดรธานี</p>
             <img src="${canvas.toDataURL()}" style="width:280px;height:280px;margin:0 auto;border-radius:16px;"/>
-            <p style="margin-top:20px;font-size:13px;color:#475569;">เปิดแอปลงเวลา สพม.อุดรธานี แล้วเลือกโหมดคิวอาร์โค้ด</p>
+            <p style="margin-top:20px;font-size:13px;color:#475569;">เปิดระบบลงเวลา สพม.อุดรธานี แล้วเลือกโหมดคิวอาร์โค้ด</p>
           </div>
           <script>window.onload=()=>window.print();<\/script>
         </body></html>`);
